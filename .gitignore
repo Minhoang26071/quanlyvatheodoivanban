@@ -1,0 +1,27 @@
+# Python & Virtual Environment
+.venv/
+venv/
+env/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Dữ liệu CSDL cục bộ & tệp người dùng tải lên (không đẩy lên GitHub)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Thư mục clone tạm lồng bên trong
+quanlyvatheodoivanban/
+
+# Nhật ký, tệp tạm & hệ điều hành
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,6 @@
+flask
+selenium
+xlsxwriter
+python-docx
+pypdf
+

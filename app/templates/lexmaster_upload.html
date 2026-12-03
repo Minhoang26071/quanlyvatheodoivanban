@@ -1,0 +1,345 @@
+{% extends 'lexmaster_base.html' %}
+
+{% block title %}Nạp văn bản mới (PDF / Word) - LexMaster Pro{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+                Thêm mới & Lưu trữ Văn bản Quy phạm Pháp luật
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Hỗ trợ lưu trữ cùng lúc bản PDF (chính thức/scan) và bản Word (.docx để bóc tách và tìm kiếm Khoản, Điều nhanh chóng).
+            </p>
+        </div>
+        <button type="button" onclick="openCongBaoImportModal()" class="inline-flex items-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all whitespace-nowrap w-fit">
+            📥 Import Database Công báo (congbao.db)
+        </button>
+    </div>
+
+    <!-- STEP 1: FORM CHỌN FILE HOẶC DÁN TEXT -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+        
+        <!-- Drag & Drop Zone -->
+        <div class="space-y-2">
+            <label class="block text-sm font-bold text-slate-800">
+                1. Tải lên tệp văn bản (Chọn đồng thời cả PDF và Word nếu có):
+            </label>
+            <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-sky-500 hover:bg-sky-50/30 transition-all cursor-pointer">
+                <input type="file" id="fileInput" multiple accept=".pdf,.docx,.doc,.jpg,.jpeg,.png" class="hidden">
+                <div class="space-y-2">
+                    <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center mx-auto">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700">Kéo thả hoặc nhấp để chọn tệp từ máy tính</p>
+                    <p class="text-xs text-slate-400">Hỗ trợ: PDF (.pdf), Word (.docx), Ảnh phụ lục (.png, .jpg)</p>
+                </div>
+            </div>
+
+            <!-- Danh sách file đã chọn -->
+            <div id="selectedFilesList" class="hidden space-y-2 pt-2">
+                <span class="text-xs font-bold text-slate-700">Tệp đã chọn:</span>
+                <div id="filesContainer" class="flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+
+        <!-- Hoặc dán trực tiếp nội dung văn bản -->
+        <div class="space-y-2">
+            <div class="flex items-center justify-between">
+                <label class="block text-sm font-bold text-slate-800">
+                    Hoặc dán trực tiếp toàn văn nội dung (Nếu không có file):
+                </label>
+                <button type="button" onclick="loadSampleText()" class="text-xs font-semibold text-sky-600 hover:text-sky-800">
+                    + Dán thử văn bản mẫu (Nghị định 13/2020)
+                </button>
+            </div>
+            <textarea id="manualText" rows="6" placeholder="Dán toàn văn nội dung Nghị định, Thông tư, Luật vào đây nếu không tải file..." class="w-full text-xs font-mono p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-sky-500 bg-slate-50"></textarea>
+        </div>
+
+        <!-- Nút kích hoạt phân tích -->
+        <div class="flex justify-end pt-2">
+            <button type="button" onclick="previewAndParse()" id="btnParse" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-md flex items-center gap-2 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                <span>Tự động bóc tách & Xem trước cấu trúc</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- STEP 2: PREVIEW & XÁC NHẬN LƯU VÀO CSDL (ẨN BAN ĐẦU) -->
+    <div id="previewSection" class="hidden space-y-6">
+        
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">2. Kết quả bóc tách tự động & Thông tin pháp lý</h2>
+                    <p class="text-xs text-slate-500">Kiểm tra và hoàn thiện các trường dữ liệu trước khi lưu vào kho văn bản.</p>
+                </div>
+                <div class="flex gap-2 text-xs">
+                    <span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full" id="statArticles">0 Điều</span>
+                    <span class="bg-sky-100 text-sky-800 font-bold px-2.5 py-1 rounded-full" id="statClauses">0 Khoản</span>
+                </div>
+            </div>
+
+            <!-- Form Metadata -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Số hiệu văn bản *</label>
+                    <input type="text" id="metaCode" required placeholder="VD: 13/2020/NĐ-CP" class="w-full border border-slate-300 rounded-lg p-2.5 font-bold text-slate-900 focus:ring-1 focus:ring-sky-500">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Loại văn bản</label>
+                    <select id="metaDocType" class="w-full border border-slate-300 rounded-lg p-2.5 bg-white text-slate-900 focus:ring-1 focus:ring-sky-500">
+                        {% for dt in doc_types %}
+                        <option value="{{ dt }}">{{ dt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Cơ quan ban hành</label>
+                    <input type="text" id="metaIssuer" placeholder="VD: Chính phủ" class="w-full border border-slate-300 rounded-lg p-2.5 text-slate-900 focus:ring-1 focus:ring-sky-500">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tình trạng hiệu lực</label>
+                    <select id="metaStatus" class="w-full border border-slate-300 rounded-lg p-2.5 bg-white text-slate-900 focus:ring-1 focus:ring-sky-500">
+                        <option value="Còn hiệu lực">Còn hiệu lực</option>
+                        <option value="Hết hiệu lực">Hết hiệu lực</option>
+                        <option value="Hết hiệu lực một phần">Hết hiệu lực một phần</option>
+                        <option value="Chưa có hiệu lực">Chưa có hiệu lực</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-4">
+                    <label class="block font-bold text-slate-700 mb-1">Trích yếu nội dung *</label>
+                    <textarea id="metaTitle" rows="2" placeholder="VD: Nghị định hướng dẫn chi tiết Luật..." class="w-full border border-slate-300 rounded-lg p-2.5 text-slate-900 font-semibold focus:ring-1 focus:ring-sky-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Ngày ban hành</label>
+                    <input type="date" id="metaIssueDate" class="w-full border border-slate-300 rounded-lg p-2 text-slate-900">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Ngày có hiệu lực</label>
+                    <input type="date" id="metaEffectiveDate" class="w-full border border-slate-300 rounded-lg p-2 text-slate-900">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Người ký</label>
+                    <input type="text" id="metaSigner" placeholder="VD: Nguyễn Xuân Phúc" class="w-full border border-slate-300 rounded-lg p-2.5 text-slate-900">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Lĩnh vực pháp luật</label>
+                    <input type="text" id="metaDomain" placeholder="VD: Nông nghiệp, Thuế, Dân sự" class="w-full border border-slate-300 rounded-lg p-2.5 text-slate-900">
+                </div>
+            </div>
+
+            <!-- Preview Mindmap SVG -->
+            <div class="space-y-2 pt-4 border-t border-slate-200">
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                    Sơ đồ Mindmap SVG tự sinh từ cấu trúc:
+                </h3>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-x-auto max-h-96" id="previewSvgWrapper">
+                </div>
+            </div>
+
+            <!-- Save Action Button -->
+            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                <span class="text-xs text-slate-500">Dữ liệu sẽ được lập chỉ mục FTS5 để tìm kiếm tức thì.</span>
+                <button type="button" onclick="confirmSaveDocument()" id="btnSave" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-lg flex items-center gap-2 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <span>Lưu chính thức vào Cơ sở dữ liệu</span>
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    let currentPreviewData = null;
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const selectedFilesList = document.getElementById('selectedFilesList');
+    const filesContainer = document.getElementById('filesContainer');
+
+    dropZone.onclick = () => fileInput.click();
+
+    fileInput.onchange = () => handleFiles(fileInput.files);
+
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('border-sky-500', 'bg-sky-50/50'); };
+    dropZone.ondragleave = () => { dropZone.classList.remove('border-sky-500', 'bg-sky-50/50'); };
+    dropZone.ondrop = (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-sky-500', 'bg-sky-50/50');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            handleFiles(e.dataTransfer.files);
+        }
+    };
+
+    function handleFiles(files) {
+        filesContainer.innerHTML = '';
+        if (files.length > 0) {
+            selectedFilesList.classList.remove('hidden');
+            for (let f of files) {
+                const badge = document.createElement('div');
+                badge.className = 'px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-800 flex items-center gap-1';
+                badge.innerText = `${f.name} (${(f.size/1024).toFixed(1)} KB)`;
+                filesContainer.appendChild(badge);
+            }
+        }
+    }
+
+    function previewAndParse() {
+        const btn = document.getElementById('btnParse');
+        const manualText = document.getElementById('manualText').value.trim();
+        const files = fileInput.files;
+
+        if (files.length === 0 && !manualText) {
+            alert('Vui lòng chọn ít nhất 1 file hoặc dán nội dung văn bản.');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = `<span class="animate-spin inline-block mr-2">⏳</span> Đang bóc tách Điều & Khoản...`;
+
+        const formData = new FormData();
+        for (let i = 0; i < files.length; i++) {
+            formData.append('files', files[i]);
+        }
+        formData.append('manual_text', manualText);
+
+        fetch('/lexmaster/api/document/preview', {
+            method: 'POST',
+            body: formData
+        })
+        .then(lexmasterParseJson)
+        .then(data => {
+            currentPreviewData = data;
+            const meta = data.metadata || {};
+
+            document.getElementById('metaCode').value = meta.code || '';
+            document.getElementById('metaTitle').value = meta.title || '';
+            if (meta.doc_type) document.getElementById('metaDocType').value = meta.doc_type;
+            document.getElementById('metaIssuer').value = meta.issuer || '';
+            document.getElementById('metaIssueDate').value = meta.issue_date || '';
+            document.getElementById('metaEffectiveDate').value = meta.effective_date || meta.issue_date || '';
+
+            document.getElementById('statArticles').innerText = `${data.articles_count} Điều`;
+            document.getElementById('statClauses').innerText = `${data.clauses_count} Khoản`;
+            document.getElementById('previewSvgWrapper').innerHTML = data.svg_mindmap || '<p>Không có sơ đồ</p>';
+
+            document.getElementById('previewSection').classList.remove('hidden');
+            document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+        })
+        .catch(err => alert('Lỗi khi bóc tách: ' + (err.message || err)))
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = `<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg> Bóc tách lại`;
+        });
+    }
+
+    function confirmSaveDocument() {
+        if (!currentPreviewData) return;
+
+        const code = document.getElementById('metaCode').value.trim();
+        const title = document.getElementById('metaTitle').value.trim();
+
+        if (!code || !title) {
+            alert('Vui lòng điền Số hiệu và Trích yếu văn bản.');
+            return;
+        }
+
+        const btnSave = document.getElementById('btnSave');
+        btnSave.disabled = true;
+        btnSave.innerText = 'Đang lưu vào kho dữ liệu...';
+
+        const payload = {
+            metadata: {
+                code: code,
+                title: title,
+                doc_type: document.getElementById('metaDocType').value,
+                issuer: document.getElementById('metaIssuer').value,
+                signer: document.getElementById('metaSigner').value,
+                issue_date: document.getElementById('metaIssueDate').value,
+                effective_date: document.getElementById('metaEffectiveDate').value,
+                status: document.getElementById('metaStatus').value,
+                domain: document.getElementById('metaDomain').value,
+                full_text: (currentPreviewData.metadata && currentPreviewData.metadata.full_text) || ''
+            },
+            units: currentPreviewData.units,
+            files: currentPreviewData.files
+        };
+
+        fetch('/lexmaster/api/document/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(lexmasterParseJson)
+        .then(res => {
+            alert('Lưu văn bản và lập chỉ mục Điều/Khoản thành công!');
+            window.location.href = `/lexmaster/document/${res.doc_id}`;
+        })
+        .catch(err => {
+            alert('Lưu thất bại: ' + (err.message || err));
+            btnSave.disabled = false;
+            btnSave.innerText = 'Lưu chính thức vào Cơ sở dữ liệu';
+        });
+    }
+
+    function loadSampleText() {
+        document.getElementById('manualText').value = `CHÍNH PHỦ
+Số: 13/2020/NĐ-CP
+Hà Nội, ngày 21 tháng 01 năm 2020
+
+NGHỊ ĐỊNH
+Hướng dẫn chi tiết Luật Chăn nuôi
+
+Căn cứ Luật Tổ chức Chính phủ ngày 19 tháng 6 năm 2015;
+Căn cứ Luật Chăn nuôi ngày 19 tháng 11 năm 2018;
+Theo đề nghị của Bộ trưởng Bộ Nông nghiệp và Phát triển nông thôn;
+Chính phủ ban hành Nghị định hướng dẫn chi tiết Luật Chăn nuôi.
+
+Chương I
+QUY ĐỊNH CHUNG
+
+Điều 1. Phạm vi điều chỉnh
+1. Nghị định này quy định chi tiết về giống vật nuôi, thức ăn chăn nuôi, điều kiện cơ sở chăn nuôi, xử lý chất thải chăn nuôi.
+2. Việc quản lý động vật cảnh thực hiện theo quy định pháp luật liên quan.
+
+Điều 2. Đối tượng áp dụng
+Nghị định này áp dụng đối với cơ quan, tổ chức, cá nhân Việt Nam và tổ chức, cá nhân nước ngoài có liên quan đến hoạt động chăn nuôi trên lãnh thổ Việt Nam.
+
+Điều 3. Giải thích từ ngữ
+Trong Nghị định này, các từ ngữ dưới đây được hiểu như sau:
+1. Cơ sở chăn nuôi trang trại quy mô lớn là cơ sở có quy mô từ 1.000 đơn vị vật nuôi trở lên.
+2. Thức ăn truyền thống là sản phẩm nông nghiệp, thủy sản được sử dụng trực tiếp làm thức ăn chăn nuôi.
+
+Chương II
+ĐIỀU KIỆN CƠ SỞ CHĂN NUÔI
+
+Điều 4. Điều kiện đối với cơ sở chăn nuôi trang trại
+1. Địa điểm xây dựng trang trại phải phù hợp với quy hoạch của địa phương.
+2. Có đủ nguồn nước bảo đảm chất lượng cho hoạt động chăn nuôi và xử lý chất thải.
+3. Có biện pháp bảo vệ môi trường theo quy định của pháp luật về bảo vệ môi trường.
+4. Có khoảng cách an toàn từ khu vực chăn nuôi trang trại đến khu dân cư, trường học, bệnh viện.
+
+Điều 5. Đánh giá điều kiện cơ sở chăn nuôi
+1. Cơ quan quản lý nhà nước có thẩm quyền tiến hành kiểm tra, đánh giá định kỳ 03 năm một lần.
+2. Trường hợp cơ sở không đáp ứng điều kiện, cơ quan có thẩm quyền xử phạt và yêu cầu khắc phục vi phạm trong thời hạn 06 tháng.`;
+        alert('Đã nạp văn bản mẫu. Hãy bấm "Tự động bóc tách & Xem trước cấu trúc" để kiểm tra!');
+    }
+</script>
+{% endblock %}

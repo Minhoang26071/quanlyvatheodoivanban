@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý và theo dõi văn bản - Lê Minh Hoàng</title>
+  <link rel="icon" type="image/png" href="/static/img/icon1.png" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+
+  <!-- ====================================================================
+       1. TOP NAVIGATION TABS BAR (32px - CÙNG HÀNG VỚI 927 VĂN BẢN & LÀM MỚI)
+       ==================================================================== -->
+  <nav class="top-nav-bar" id="topNavBar">
+    <div class="top-nav-tabs">
+      <div style="display:inline-flex; align-items:center; padding:0 8px 0 10px;">
+        <img src="/static/img/icon1.png" alt="Logo"
+          style="width:20px; height:20px; object-fit:contain; border-radius:3px;" />
+      </div>
+      <button class="top-tab" data-tab="tab-web" id="topTabWeb" style="display:none;">
+        🌐 1. Tra cứu văn bản
+      </button>
+      <button class="top-tab active" data-tab="tab-file" id="topTabFile">
+        📝 2. Quản lý văn bản
+      </button>
+      <button class="top-tab" data-tab="tab-tham-dinh" id="topTabThamDinh" style="display:none;">
+        ⚖️ 3. Thẩm định văn bản
+      </button>
+      <button class="top-tab" data-tab="tab-tasks" id="topTabTasks">
+        🔔 4. Theo dõi, nhắc việc
+      </button>
+      <button class="top-tab" data-tab="tab-settings" id="topTabSettings" style="display:none;"
+        title="Cài đặt hệ thống (Quét thư mục & Đồng bộ VBDH)">
+        ⚙️ 5. Cài đặt
+      </button>
+    </div>
+
+    <!-- Cụm bên phải: 📊 0 Văn bản, 🔄 Làm mới, Tên tài khoản, 🚪 Đăng xuất (ngoài cùng bên phải như Desktop) -->
+    <div class="top-nav-right">
+      <span class="badge-header-total" id="badgeStatTotal">📊 0 Văn bản</span>
+      <button class="btn-header-refresh" id="btnRefresh" title="Làm mới toàn bộ dữ liệu (F5)">
+        <span>🔄</span> Làm mới
+      </button>
+      <span class="badge-user-info" id="badgeUserInfo" style="display:none;">👤 admin</span>
+      <button class="btn-header-logout" id="btnLogout" style="display:none;" title="Đăng xuất khỏi hệ thống">🚪 Đăng
+        xuất</button>
+    </div>
+  </nav>
+
+  <!-- ====================================================================
+       2. MAIN CONTENT AREA (5 TABS NỘI DUNG CHUẨN XÁC)
+       ==================================================================== -->
+  <main class="main-content-area">
+
+    <!-- ================================================================
+         TAB 1: 🌐 1. TRA CỨU VĂN BẢN WEB (VBDH - PHẦN MỀM 1)
+         ================================================================ -->
+    <section class="tab-pane" id="pane-tab-web">
+      <!-- Filter Bar: 1 hàng ngang tinh gọn tối ưu đúng yêu cầu -->
+      <div class="filter-bar">
+        <!-- Hàng tìm kiếm: 1 hàng ngang duy nhất, không bị xuống dòng -->
+        <div class="filter-row">
+          <!-- Ô tìm kiếm mở rộng fill='x', expand=True -->
+          <div class="search-box-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="filter-input search-input-expand" id="txtSearchWeb"
+              placeholder="Nhập trích yếu, số ký hiệu, cán bộ, đơn vị gửi..." />
+          </div>
+
+          <!-- Dropdowns lọc gọn gàng -->
+          <select class="filter-select select-account-compact" id="selAccountWeb" title="Lọc theo tài khoản">
+            <option value="">👤 Tất cả tài khoản</option>
+          </select>
+
+          <select class="filter-select select-donvi-compact" id="selDonViWeb" title="Lọc theo đơn vị gửi">
+            <option value="">🏢 Tất cả đơn vị gửi</option>
+          </select>
+
+          <!-- Nút Tìm kiếm & Xóa lọc -->
+          <button class="btn btn-primary" id="btnSearchWeb" title="Tìm kiếm văn bản Web">🔍 Tìm kiếm</button>
+          <button class="btn btn-secondary" id="btnClearWebFilter" title="Xóa toàn bộ bộ lọc">✕ Xóa lọc</button>
+
+          <!-- Cụm nút thao tác bên phải -->
+          <div class="filter-right-actions">
+            <label
+              style="font-size:11px; font-weight:700; color:#c2410c; display:flex; align-items:center; gap:4px; cursor:pointer; background:#fff7ed; border:1px solid #fed7aa; padding:2px 8px; border-radius:4px; height:28px;"
+              title="Đánh dấu văn bản đang chọn có thời hạn để đưa vào Theo dõi, nhắc việc">
+              <input type="checkbox" id="chkWebCoHan" style="width:15px; height:15px; cursor:pointer;" />
+              Có hạn
+            </label>
+            <button class="btn btn-success" id="btnExportExcelWeb"
+              title="Xuất toàn bộ văn bản Web ra file Excel (.xlsx)">📊 Xuất Excel</button>
+            <button class="btn btn-secondary" id="btnCopyTableWeb"
+              title="Sao chép bảng dữ liệu hiện tại vào Clipboard">📋 Sao chép bảng</button>
+            <button class="btn btn-navy" id="btnViewDetailWeb" title="Xem chi tiết văn bản đang chọn">📄 Xem chi
+              tiết</button>
+          </div>
+        </div>
+
+        <!-- Hàng 2: Pills phân loại Độ mật & Trạng thái (Đồng bộ số liệu Web) -->
+        <div class="filter-pills-row">
+          <div class="pill-group">
+            <span class="pill-group-label">🔒 Độ mật:</span>
+            <button class="filter-pill active" id="pillMatAll" data-mat="Tất cả độ mật">Tất cả (0)</button>
+            <button class="filter-pill" id="pillMatB" data-mat="B - Tối mật">🟠 Tối mật (0)</button>
+            <button class="filter-pill" id="pillMatC" data-mat="C - Mật">🔵 Mật (0)</button>
+            <button class="filter-pill" id="pillMatNone" data-mat="Không mật">⚪ Không mật (0)</button>
+          </div>
+
+          <div class="filter-pill-divider"></div>
+
+          <div class="pill-group">
+            <span class="pill-group-label">📋 Trạng thái:</span>
+            <button class="filter-pill active" id="pillStAll" data-st="Tất cả trạng thái">Tất cả (0)</button>
+            <button class="filter-pill" id="pillStDoing" data-st="Đang xử lý">⏳ Đang xử lý (0)</button>
+            <button class="filter-pill" id="pillStDone" data-st="Hoàn thành">✅ Hoàn thành (0)</button>
+            <button class="filter-pill" id="pillStCoHan" data-st="Có hạn" style="color:#c2410c; font-weight:700;">⏱️ Có
+              hạn (0)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng dữ liệu 10 Cột chuẩn xác Tab 1 Desktop App -->
+      <div class="table-container">
+        <table class="data-table" id="tableWebDocs">
+          <thead>
+            <tr>
+              <th class="col-stt" style="width:42px; text-align:center;">TT</th>
+              <th style="width:65px; text-align:center;">Số đến</th>
+              <th style="width:95px; text-align:center;">Độ mật</th>
+              <th style="width:130px;">Số ký hiệu VB</th>
+              <th style="width:160px;">Đơn vị gửi</th>
+              <th style="min-width:320px;">Trích yếu nội dung</th>
+              <th style="min-width:220px;">Phương án đề xuất / Cán bộ</th>
+              <th style="width:115px; text-align:center;">Ngày nhận VB</th>
+              <th style="width:95px; text-align:center;">Trạng thái</th>
+              <th style="width:125px;">Tài khoản</th>
+            </tr>
+          </thead>
+          <tbody id="tableWebDocsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: 📝 2. QUẢN LÝ VB FILE (NỘI BỘ - FORM 2 DÒNG v4 CHUẨN)
+         ================================================================ -->
+    <section class="tab-pane active" id="pane-tab-file">
+      <!-- 1. Thanh lọc dữ liệu File phía trên (thu nhỏ, gom trọn 1 hàng ngang) -->
+      <div class="file-filter-bar">
+        <select class="filter-select compact-select-pl" id="cb_filter_file_pl" title="Lọc theo phân loại">
+          <option value="">Tất cả Phân loại</option>
+          <option value="Văn bản Đến">Văn bản Đến</option>
+          <option value="Văn bản Đi">Văn bản Đi</option>
+          <option value="Chưa phân loại">Chưa phân loại</option>
+        </select>
+
+        <select class="filter-select compact-select-loaivb" id="cb_filter_file_loaivb" title="Lọc theo loại văn bản">
+          <option value="">Tất cả Loại VB</option>
+        </select>
+
+        <input type="text" class="filter-input compact-search-file" id="txt_search_file"
+          placeholder="🔍 Tìm Số hiệu, Trích yếu, Cơ quan..." />
+
+        <span class="file-filter-label">Từ:</span>
+        <input type="date" class="filter-input compact-date-input" id="txt_file_tu" title="Chọn ngày bắt đầu để lọc" />
+
+        <span class="file-filter-label">Đến:</span>
+        <input type="date" class="filter-input compact-date-input" id="txt_file_den"
+          title="Chọn ngày kết thúc để lọc" />
+
+        <button class="btn btn-primary btn-compact" id="btn_filter_file" title="Thực hiện lọc văn bản">🔍 Lọc</button>
+        <button class="btn btn-success btn-compact" id="btn_export_file_csv"
+          title="Xuất danh sách văn bản ra tệp CSV">📗 Xuất CSV</button>
+      </div>
+
+      <!-- 2. Form Chi Tiết Văn Bản đúng 2 dòng chuẩn hóa v4 (12 trường) -->
+      <div class="form-file-card">
+        <div class="form-file-title">
+          <span>📝 CHI TIẾT VĂN BẢN</span>
+        </div>
+        <input type="hidden" id="form_file_id" />
+
+        <!-- Dòng 1: 7 trường -->
+        <div class="form-file-row">
+          <div class="vbox" style="width:125px;">
+            <label class="vbox-label">PHÂN LOẠI</label>
+            <select id="form_cb_phanloai">
+              <option value="Văn bản Đến">Văn bản Đến</option>
+              <option value="Văn bản Đi">Văn bản Đi</option>
+              <option value="Chưa phân loại">Chưa phân loại</option>
+            </select>
+          </div>
+
+          <div class="vbox" style="width:130px;">
+            <label class="vbox-label">LOẠI VĂN BẢN</label>
+            <input type="text" id="form_cb_loaivb" list="datalist_loaivb" placeholder="Công văn..." />
+            <datalist id="datalist_loaivb"></datalist>
+          </div>
+
+          <div class="vbox" style="flex:1; min-width:130px;">
+            <label class="vbox-label">SỐ HIỆU *</label>
+            <input type="text" id="form_txt_sohieu" placeholder="Nhập số ký hiệu..." />
+          </div>
+
+          <div class="vbox" style="width:115px;">
+            <label class="vbox-label">NGÀY BAN HÀNH</label>
+            <input type="text" id="form_txt_ngaybh" placeholder="dd/mm/yyyy" style="text-align:center;" />
+          </div>
+
+          <div class="vbox" style="flex:1; min-width:160px;">
+            <label class="vbox-label">CƠ QUAN BAN HÀNH</label>
+            <input type="text" id="form_cb_donvi" list="datalist_donvi" placeholder="Nhập hoặc chọn đơn vị..." />
+            <datalist id="datalist_donvi"></datalist>
+          </div>
+
+          <div class="vbox" style="flex:1; min-width:150px;">
+            <label class="vbox-label">ĐƠN VỊ THỰC HIỆN</label>
+            <input type="text" id="form_cb_dvth" list="datalist_dvth" placeholder="Đơn vị chủ trì..." />
+            <datalist id="datalist_dvth"></datalist>
+          </div>
+
+          <div class="vbox" style="width:95px;">
+            <label class="vbox-label">LIÊN KẾT</label>
+            <button class="btn btn-secondary" id="btn_file_link" type="button"
+              style="height:26px; width:100%; font-size:11px; font-weight:700;">
+              🔗 (0)
+            </button>
+            <input type="hidden" id="form_txt_lienket" />
+          </div>
+        </div>
+
+        <!-- Dòng 2: Trích yếu mở rộng, Có hạn, Đính kèm, Thao tác (Đã bỏ Hạn xử lý & Ngày hạn) -->
+        <div class="form-file-row">
+          <div class="vbox vbox-trichyeu" style="flex:1;">
+            <label class="vbox-label">TRÍCH YẾU *</label>
+            <input type="text" id="form_txt_trichyeu" placeholder="Nhập trích yếu tóm tắt nội dung văn bản..." />
+          </div>
+
+          <input type="hidden" id="form_cb_chuky" value="Không hạn" />
+          <input type="hidden" id="form_txt_ngayhan" value="" />
+
+          <div class="vbox" style="width:95px; flex-shrink:0; justify-content:flex-end;">
+            <label
+              style="font-size:11px; font-weight:700; color:#c2410c; display:flex; align-items:center; gap:4px; cursor:pointer; margin-bottom:4px;"
+              title="Đánh dấu văn bản có thời hạn để đưa vào Theo dõi, nhắc việc">
+              <input type="checkbox" id="form_chk_cothoihan" style="width:15px; height:15px; cursor:pointer;" />
+              Có hạn
+            </label>
+          </div>
+
+          <div class="vbox" style="width:95px; flex-shrink:0;">
+            <label class="vbox-label">ĐÍNH KÈM</label>
+            <button class="btn btn-secondary" id="btn_file_choose" type="button"
+              style="height:26px; width:100%; font-size:11px; font-weight:700;">
+              📎 Chọn File
+            </button>
+            <input type="hidden" id="form_txt_filepath" />
+          </div>
+
+          <div class="vbox vbox-actions">
+            <label class="vbox-label">THAO TÁC</label>
+            <div style="display:flex; gap:3px;">
+              <button class="btn btn-primary btn-action-file" id="btn_file_save" title="Lưu văn bản mới">💾 LƯU
+                MỚI</button>
+              <button class="btn btn-warning btn-action-file" id="btn_file_update" disabled
+                title="Cập nhật văn bản đang chọn">🔄 CẬP NHẬT</button>
+              <button class="btn btn-danger btn-action-file" id="btn_file_delete" disabled
+                title="Xóa văn bản đang chọn">🗑️ XÓA</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Bảng Quản lý văn bản File khớp 100% cột Desktop: (loai, loaivb, sohieu, ngay, cqbh, dvth, trichyeu, lienket, tiendo, file) -->
+      <div class="table-container">
+        <table class="data-table" id="tableFileDocs">
+          <thead>
+            <tr>
+              <th style="width:34px; text-align:center;"><input type="checkbox" id="chkSelectAllFiles"
+                  title="Chọn tất cả" /></th>
+              <th style="width:95px; text-align:center;">Phân loại</th>
+              <th style="width:90px; text-align:center;">Loại VB</th>
+              <th style="width:105px; text-align:center;">Số hiệu</th>
+              <th style="width:95px; text-align:center;">Ngày BH</th>
+              <th style="width:150px;">CQ ban hành</th>
+              <th style="width:150px;">Đơn vị TH</th>
+              <th style="min-width:280px;">Trích yếu</th>
+              <th style="width:85px; text-align:center;">Liên kết</th>
+              <th style="width:100px; text-align:center;">Tiến độ</th>
+              <th style="width:70px; text-align:center;">File</th>
+            </tr>
+          </thead>
+          <tbody id="tableFileDocsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: ⚖️ 3. THẨM ĐỊNH VĂN BẢN (DỰ THẢO CÁC PHÒNG NGHIỆP VỤ)
+         ================================================================ -->
+    <section class="tab-pane" id="pane-tab-tham-dinh">
+      <!-- 1. Khung cập nhật hồ sơ & Thông tin thẩm định -->
+      <div class="groupbox-tiendo"
+        style="border: 1px solid #cbd5e1; background: #f8fafc; padding: 10px 14px; border-radius: 6px; margin-bottom: 8px;">
+        <input type="hidden" id="td_hs_id" />
+        <input type="hidden" id="td_vb_nguon_id" />
+        <input type="hidden" id="td_nguon_van_ban" />
+
+        <!-- HÀNG TRÊN CÙNG: TIÊU ĐỀ & CỤM NÚT THAO TÁC -->
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #cbd5e1;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight: 700; color: #1e3a8a; font-size: 13px;">⚖️ QUẢN LÝ DỰ THẢO & THẨM ĐỊNH VĂN
+              BẢN</span>
+            <span class="badge" id="badge_td_status_curr"
+              style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-size:11px; padding:2px 8px; border-radius:10px; font-weight:600; display:none;">Đang
+              soạn thảo</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button class="btn btn-primary" id="btnSaveThamDinh"
+              style="background:#1e3a8a; color:white; font-weight:700; height:28px; padding:0 14px; font-size:11.5px; border-radius:4px;"
+              title="Lưu thông tin hồ sơ thẩm định">💾 LƯU HỒ SƠ</button>
+            <button class="btn btn-success" id="btnNewThamDinh"
+              style="background:#134e2c; color:white; font-weight:700; height:28px; padding:0 12px; font-size:11.5px; border-radius:4px;"
+              title="Thêm hồ sơ thẩm định mới">➕ THÊM MỚI</button>
+            <button class="btn btn-warning" id="btnOpenAddRoundModal"
+              style="background:#d97706; color:white; font-weight:700; height:28px; padding:0 12px; font-size:11.5px; border-radius:4px;"
+              title="Ghi nhận trả hồ sơ / gửi lại tiếp theo">🔄 TIẾN ĐỘ TRẢ / GỬI LẠI</button>
+            <button class="btn" id="btnPushThamDinhToTask"
+              style="background:#7c3aed; color:white; font-weight:700; height:28px; padding:0 12px; font-size:11.5px; border-radius:4px;"
+              title="Tạo việc cần theo dõi, nhắc việc từ hồ sơ thẩm định này">🔔 TẠO NHẮC VIỆC</button>
+            <button class="btn btn-danger" id="btnDeleteThamDinh"
+              style="background:#dc2626; color:white; font-weight:700; height:28px; padding:0 12px; font-size:11.5px; border-radius:4px;"
+              title="Xóa hồ sơ thẩm định đang chọn">🗑️ XÓA</button>
+            <button class="btn btn-secondary" id="btnResetThamDinhForm"
+              style="height:28px; padding:0 12px; font-size:11.5px; border-radius:4px;"
+              title="Làm mới lại khung nhập liệu">❌ HỦY / LÀM MỚI</button>
+          </div>
+        </div>
+
+        <!-- HÀNG 1: Số đề nghị, Tên văn bản / Dự thảo, Đơn vị gửi, Văn bản nguồn -->
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+          <div style="flex: 0 0 140px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Số đề
+              nghị:</label>
+            <input type="text" id="td_ma_ho_so" class="filter-input"
+              style="width:100%; height:28px; font-weight:700; color:#1e3a8a;" placeholder="VD: ĐN-2026-001" />
+          </div>
+          <div style="flex: 2 1 280px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Tên văn bản
+              / Dự thảo thẩm định (*):</label>
+            <input type="text" id="td_ten_van_ban" class="filter-input" style="width:100%; height:28px;"
+              placeholder="Nhập trích yếu / tên dự thảo văn bản cần thẩm định..." required />
+          </div>
+          <div style="flex: 1 1 200px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Phòng / Đơn
+              vị gửi thẩm định (*):</label>
+            <input list="list_td_don_vi" id="td_don_vi_gui" class="filter-input" style="width:100%; height:28px;"
+              placeholder="Chọn hoặc nhập phòng gửi..." />
+            <datalist id="list_td_don_vi"></datalist>
+          </div>
+          <div style="flex: 1.5 1 240px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Văn bản
+              nguồn (Đến từ Tab 1 hoặc Tab 2):</label>
+            <div style="display:flex; gap:4px;">
+              <input type="text" id="td_so_ky_hieu_nguon" class="filter-input" style="flex:1; height:28px;"
+                placeholder="Số ký hiệu VB đến..." />
+              <button type="button" class="btn btn-secondary" id="btnPickDocForThamDinh"
+                style="height:28px; padding:0 8px; font-size:11px; font-weight:600; white-space:nowrap;"
+                title="Chọn từ văn bản đã có ở Tab 1 hoặc Tab 2">🔍 Chọn VB</button>
+              <button type="button" class="btn btn-secondary" id="btnOpenSourceDocFile"
+                style="height:28px; padding:0 8px; font-size:11px; white-space:nowrap; display:none;"
+                title="Mở file nguồn">📂 File</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HÀNG 2: Ngày gửi, Trạng thái thẩm định, Hạn xử lý, Người xử lý, Dự thảo lấy từ QLVB -->
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+          <input type="hidden" id="td_so_lan_tham_dinh" value="1" />
+          <div style="flex: 0 0 130px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Ngày gửi
+              thẩm định:</label>
+            <input type="date" id="td_ngay_gui_lan_dau" class="filter-input" style="width:100%; height:28px;" />
+          </div>
+          <div style="flex: 1 1 200px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Trạng thái
+              thẩm định:</label>
+            <select id="td_trang_thai" class="filter-select" style="width:100%; height:28px;">
+              <option value="Đang thẩm định lần 1">Đang thẩm định lần 1</option>
+              <option value="Đã trả lần 1 (Yêu cầu chỉnh sửa)">Đã trả lần 1 (Yêu cầu chỉnh sửa)</option>
+              <option value="Gửi thẩm định lại lần 2">Gửi thẩm định lại lần 2</option>
+              <option value="Đang thẩm định lần 2">Đang thẩm định lần 2</option>
+              <option value="Đã trả lần 2 (Yêu cầu chỉnh sửa)">Đã trả lần 2 (Yêu cầu chỉnh sửa)</option>
+              <option value="Gửi thẩm định lại lần 3">Gửi thẩm định lại lần 3</option>
+              <option value="Đang thẩm định lần 3">Đang thẩm định lần 3</option>
+              <option value="Đã trả lần 3 (Yêu cầu chỉnh sửa)">Đã trả lần 3 (Yêu cầu chỉnh sửa)</option>
+              <option value="Đang thẩm định lần 4">Đang thẩm định lần 4</option>
+              <option value="Đã thông qua">Đã thông qua</option>
+              <option value="Đã ban hành chính thức">Đã ban hành chính thức</option>
+            </select>
+          </div>
+          <div style="flex: 0 0 130px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Hạn thẩm
+              định:</label>
+            <input type="date" id="td_han_tham_dinh" class="filter-input" style="width:100%; height:28px;" />
+          </div>
+          <div style="flex: 1 1 150px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Người xử
+              lý:</label>
+            <input type="text" id="td_chuyen_vien_thu_ly" class="filter-input" style="width:100%; height:28px;"
+              placeholder="Tên người xử lý..." />
+          </div>
+          <div style="flex: 2 1 320px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+              <button type="button" class="btn btn-primary" id="btnPickDraftDoc"
+                style="height:21px; padding:0 8px; font-size:10.5px; font-weight:700; background:#1e3a8a; color:white; border:none; border-radius:3px; cursor:pointer;"
+                title="Bấm để tìm và lấy tệp dự thảo từ Quản lý văn bản">📄 Dự thảo lấy từ quản lý văn bản</button>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <input type="text" id="td_file_nguon" class="filter-input" style="flex:1; height:28px;"
+                placeholder="Đường dẫn file Word hoặc PDF..." />
+              <button type="button" class="btn btn-success" id="btnMarkIssued"
+                style="height:28px; padding:0 10px; font-size:11px; font-weight:700; white-space:nowrap; background:#059669; color:white; border:none; border-radius:4px; cursor:pointer;"
+                title="Đánh dấu văn bản đã ban hành và chọn văn bản đã ký chính thức">🎉 Đã ban hành</button>
+              <button type="button" class="btn btn-secondary" id="btnOpenDraftFile"
+                style="height:28px; padding:0 8px; font-size:11px; white-space:nowrap;" title="Mở file dự thảo">📂
+                Xem</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HÀNG 3: BAN HÀNH CHÍNH THỨC (Chỉ hiển thị khi Trạng thái là Đã ban hành chính thức) -->
+        <div id="row_tham_dinh_ban_hanh"
+          style="display:none; flex-wrap:wrap; gap:10px; margin-bottom:8px; padding:6px 10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px;">
+          <div style="flex: 1 1 160px;">
+            <label style="font-size:11px; font-weight:700; color:#1e40af; display:block; margin-bottom:2px;">Số văn bản
+              chính thức:</label>
+            <input type="text" id="td_so_van_ban_chinh_thuc" class="filter-input"
+              style="width:100%; height:28px; font-weight:600;" placeholder="VD: 152/QĐ-CAT-PV01" />
+          </div>
+          <div style="flex: 0 0 130px;">
+            <label style="font-size:11px; font-weight:700; color:#1e40af; display:block; margin-bottom:2px;">Ngày ban
+              hành:</label>
+            <input type="date" id="td_ngay_ban_hanh_chinh_thuc" class="filter-input" style="width:100%; height:28px;" />
+          </div>
+          <div style="flex: 1.5 1 240px;">
+            <label style="font-size:11px; font-weight:700; color:#1e40af; display:block; margin-bottom:2px;">Văn bản đã
+              ban hành (Chọn từ nguồn tra cứu):</label>
+            <div style="display:flex; gap:4px;">
+              <input type="text" id="td_file_chinh_thuc" class="filter-input" style="flex:1; height:28px;"
+                placeholder="Đường dẫn file hoặc văn bản đã chọn từ nguồn..." />
+              <button type="button" class="btn btn-primary" id="btnPickOfficialDoc"
+                style="height:28px; padding:0 8px; font-size:11px; font-weight:600; white-space:nowrap; background:#1e40af; color:white;"
+                title="Chọn văn bản đã ký chính thức từ nguồn tra cứu Web / File">🔍 Đã ban hành</button>
+              <button type="button" class="btn btn-secondary" id="btnOpenOfficialFile"
+                style="height:28px; padding:0 8px; font-size:11px; white-space:nowrap;"
+                title="Mở file văn bản chính thức">📂 Xem</button>
+            </div>
+          </div>
+          <div style="flex: 1 1 200px;">
+            <label style="font-size:11px; font-weight:700; color:#1e40af; display:block; margin-bottom:2px;">Ghi chú
+              thêm:</label>
+            <input type="text" id="td_ghi_chu" class="filter-input" style="width:100%; height:28px;"
+              placeholder="Ghi chú về việc ban hành..." />
+          </div>
+        </div>
+
+        <!-- HÀNG 4: Ý KIẾN THẨM ĐỊNH & TIẾN TRÌNH XỬ LÝ -->
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <div style="flex: 1 1 340px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Ý kiến thẩm
+              định / Yêu cầu chỉnh sửa của Lãnh đạo:</label>
+            <textarea id="td_y_kien_tham_dinh" class="filter-input"
+              style="width:100%; height:62px; font-size:11.5px; padding:6px; resize:vertical;"
+              placeholder="Nội dung ý kiến thẩm định, lý do trả hoặc kết luận duyệt..."></textarea>
+          </div>
+          <div style="flex: 1 1 340px;">
+            <label
+              style="font-size:11px; font-weight:700; color:#334155; display:flex; justify-content:space-between; margin-bottom:2px;">
+              <span>📜 Tiến trình xử lý (Trả / Gửi lại):</span>
+              <span id="lbl_round_summary" style="font-weight:normal; color:#64748b; font-size:11px;">0 lượt</span>
+            </label>
+            <div id="td_box_rounds_history"
+              style="height:62px; overflow-y:auto; background:white; border:1px solid #cbd5e1; border-radius:4px; padding:4px 8px; font-size:11.5px; color:#334155;">
+              <em style="color:#94a3b8;">Chưa có lịch sử gửi/trả. Bấm nút "🔄 TIẾN ĐỘ TRẢ / GỬI LẠI" để ghi nhận.</em>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Thanh lọc và tìm kiếm hồ sơ thẩm định (1 hàng ngang tinh gọn) -->
+      <div
+        style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#ffffff; border:1px solid #e2e8f0; padding:6px 12px; border-radius:6px; margin-bottom:8px;">
+        <span style="font-weight:700; font-size:11.5px; color:#1e3a8a; white-space:nowrap;">🔍 Tìm kiếm:</span>
+        <input type="text" id="td_filter_keyword" class="filter-input" style="flex:2 1 200px; height:28px;"
+          placeholder="Tìm theo Số đề nghị, Tên văn bản, Số chính thức, Người xử lý..." />
+
+        <span style="font-weight:700; font-size:11.5px; color:#475569; white-space:nowrap;">Phòng gửi:</span>
+        <select id="td_filter_don_vi" class="filter-select" style="flex:1 1 150px; height:28px;">
+          <option value="">Tất cả phòng nghiệp vụ</option>
+        </select>
+
+        <span style="font-weight:700; font-size:11.5px; color:#475569; white-space:nowrap;">Trạng thái:</span>
+        <select id="td_filter_trang_thai" class="filter-select" style="flex:1 1 150px; height:28px;">
+          <option value="">Tất cả trạng thái</option>
+          <option value="Đang thẩm định">⏳ Đang thẩm định</option>
+          <option value="Đã trả">↩️ Đã trả yêu cầu sửa</option>
+          <option value="Đã thông qua">✅ Đã thông qua</option>
+          <option value="Đã ban hành chính thức">🎉 Đã ban hành chính thức</option>
+        </select>
+
+        <span style="font-weight:700; font-size:11.5px; color:#475569; white-space:nowrap;">Vòng:</span>
+        <select id="td_filter_so_lan" class="filter-select" style="flex:0 0 95px; height:28px;">
+          <option value="">Tất cả vòng</option>
+          <option value="1">Lần 1</option>
+          <option value="2">Lần 2</option>
+          <option value="3">Lần 3</option>
+          <option value="4+">Lần 4 trở lên</option>
+        </select>
+
+        <!-- 3. Bảng danh sách Hồ sơ thẩm định văn bản -->
+        <div class="table-container"
+          style="flex:1; overflow-y:auto; border:1px solid #e2e8f0; border-radius:6px; background:white;">
+          <table class="data-table" id="tableThamDinh">
+            <thead>
+              <tr>
+                <th style="width:35px; text-align:center;">STT</th>
+                <th style="width:100px; text-align:center;">Số đề nghị</th>
+                <th style="min-width:240px;">Tên văn bản / Dự thảo thẩm định</th>
+                <th style="width:140px;">Đơn vị gửi thẩm định</th>
+                <th style="width:125px;">Người xử lý</th>
+                <th style="width:105px; text-align:center;">Nguồn đến</th>
+                <th style="width:85px; text-align:center;">Ngày gửi</th>
+                <th style="width:130px; text-align:center;">Trạng thái</th>
+                <th style="width:85px; text-align:center;">Hạn TĐ</th>
+                <th style="width:130px; text-align:center;">Số chính thức</th>
+                <th style="width:85px; text-align:center;">Tệp tin</th>
+                <th style="width:115px; text-align:center;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tableThamDinhBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 3. Bảng danh sách Hồ sơ thẩm định văn bản -->
+        <div class="table-container"
+          style="flex:1; overflow-y:auto; border:1px solid #e2e8f0; border-radius:6px; background:white;">
+          <table class="data-table" id="tableThamDinh">
+            <thead>
+              <tr>
+                <th style="width:35px; text-align:center;">STT</th>
+                <th style="width:85px; text-align:center;">Mã HS</th>
+                <th style="min-width:240px;">Tên văn bản / Dự thảo thẩm định</th>
+                <th style="width:140px;">Đơn vị gửi thẩm định</th>
+                <th style="width:125px;">Cán bộ thẩm định</th>
+                <th style="width:125px;">Người xử lý</th>
+                <th style="width:105px; text-align:center;">Nguồn đến</th>
+                <th style="width:85px; text-align:center;">Ngày gửi</th>
+                <th style="width:65px; text-align:center;">Vòng</th>
+                <th style="width:130px; text-align:center;">Trạng thái</th>
+                <th style="width:85px; text-align:center;">Hạn TĐ</th>
+                <th style="width:130px; text-align:center;">Số chính thức</th>
+                <th style="width:85px; text-align:center;">Tệp tin</th>
+                <th style="width:115px; text-align:center;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tableThamDinhBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 4. Thanh thống kê footer chuyên biệt cho Thẩm định văn bản -->
+        <div
+          style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:6px 14px; margin-top:8px; font-size:12px;">
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+            <span style="font-weight:700; color:#1e3a8a;">📊 THỐNG KÊ THẨM ĐỊNH:</span>
+            <span>⏳ Đang thụ lý: <strong id="lbl_td_dang" style="color:#2563eb;">0</strong></span>
+            <span>↩️ Đã trả yêu cầu sửa: <strong id="lbl_td_datra" style="color:#ea580c;">0</strong></span>
+            <span>✅ Đã thông qua: <strong id="lbl_td_thongqua" style="color:#16a34a;">0</strong></span>
+            <span>🎉 Đã ban hành chính thức: <strong id="lbl_td_banhanh" style="color:#7c3aed;">0</strong></span>
+          </div>
+          <div>
+            <span>📑 Tổng số hồ sơ: <strong id="lbl_td_total" style="color:#0f172a; font-size:13px;">0</strong></span>
+          </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: 🔔 4. THEO DÕI NHẮC VIỆC (HẠN XỬ LÝ & CHỈ ĐẠO LÃNH ĐẠO)
+         ================================================================ -->
+    <section class="tab-pane" id="pane-tab-tasks">
+      <!-- 1. Khung cập nhật tiến độ thực hiện & Chỉ đạo của Lãnh đạo (2 HÀNG TỐI ƯU HIỂN THỊ) -->
+      <div class="groupbox-tiendo"
+        style="border: 1px solid #fed7aa; background: #fffaf0; padding: 8px 12px; border-radius: 6px; margin-bottom: 8px;">
+        <input type="hidden" id="td_task_id" />
+        <input type="hidden" id="td_stt" />
+        <input type="hidden" id="td_vb_chi_dao_id" />
+        <input type="hidden" id="td_vb_thuc_hien_id" />
+
+        <!-- HÀNG 1: Nội dung chỉ đạo (thu gọn), Văn bản chỉ đạo, Đơn vị được giao, Thời hạn, Tiến độ thực hiện -->
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; align-items:flex-end;">
+          <div style="flex:2.8; min-width:220px;" class="vbox">
+            <label class="vbox-label" style="font-size:11px; font-weight:700; color:#475569;">NỘI DUNG CHỈ ĐẠO / NHIỆM
+              VỤ GIAO <span style="color:#dc2626;">*</span></label>
+            <input type="text" id="td_noidung" placeholder="Nhập nội dung chỉ đạo hoặc nhiệm vụ cụ thể được giao..."
+              style="width:100%; height:28px; font-weight:600; padding:4px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;" />
+          </div>
+          <div style="flex:1.5; min-width:140px;" class="vbox">
+            <label class="vbox-label" style="font-size:11px; font-weight:700; color:#475569;">VĂN BẢN CHỈ ĐẠO</label>
+            <input type="text" id="td_vb_chidao" list="dl_vb_chidao" placeholder="VD: 158/TB-PV01"
+              style="width:100%; height:28px; font-weight:700; color:#0f3d21; padding:4px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;" />
+            <datalist id="dl_vb_chidao"></datalist>
+          </div>
+          <div style="flex:1.5; min-width:140px;" class="vbox">
+            <label class="vbox-label" style="font-size:11px; font-weight:700; color:#475569;">ĐƠN VỊ ĐƯỢC GIAO</label>
+            <input type="text" id="td_donvi" list="dl_donvi" placeholder="VD: PC02, PV01..."
+              style="width:100%; height:28px; padding:4px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;" />
+            <datalist id="dl_donvi"></datalist>
+          </div>
+          <div style="flex:1; min-width:115px;" class="vbox">
+            <label class="vbox-label" style="font-size:11px; font-weight:700; color:#475569;">THỜI HẠN</label>
+            <input type="text" id="td_thoihan" placeholder="15/08/2026..."
+              style="width:100%; height:28px; text-align:center; padding:4px 6px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;" />
+          </div>
+          <div style="flex:1.2; min-width:130px;" class="vbox">
+            <label class="vbox-label" style="font-size:11px; font-weight:700; color:#475569;">TIẾN ĐỘ THỰC HIỆN</label>
+            <select id="td_tiendo"
+              style="width:100%; height:28px; font-weight:700; padding:4px 6px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;">
+              <option value="Chưa thực hiện">Chưa thực hiện</option>
+              <option value="Đang thực hiện">Đang thực hiện</option>
+              <option value="Đã thực hiện">Đã thực hiện</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- HÀNG 2: Văn bản triển khai, Chọn VB, Ghi chú và Cụm nút Lưu tiến độ, Thêm chỉ đạo mới, Xóa, Xuất excel ở cuối hàng -->
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+          <div style="flex:2.2; min-width:200px;" class="vbox">
+            <label class="vbox-label" style="font-size:11px; font-weight:700; color:#475569;">VĂN BẢN TRIỂN KHAI / THỰC
+              HIỆN</label>
+            <div style="display:flex; gap:4px;">
+              <input type="text" id="td_vb_thuchien" placeholder="Kế hoạch, Báo cáo thực hiện..."
+                style="flex:1; height:28px; padding:4px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;" />
+              <button class="btn btn-secondary" id="btn_pick_vb_thuchien" type="button"
+                title="Chọn văn bản báo cáo có sẵn trong CSDL"
+                style="height:28px; padding:0 8px; font-size:11px; font-weight:700; white-space:nowrap;">🔗 Chọn
+                VB</button>
+            </div>
+          </div>
+          <div style="flex:2.2; min-width:180px;" class="vbox">
+            <label class="vbox-label" style="font-size:11px; font-weight:700; color:#475569;">GHI CHÚ / ĐÔN ĐỐC</label>
+            <input type="text" id="td_ghichu" placeholder="Ghi chú đơn vị chưa báo, tình hình..."
+              style="width:100%; height:28px; padding:4px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;" />
+          </div>
+          <div style="display:flex; gap:5px; align-items:flex-end; margin-left:auto; flex-shrink:0;">
+            <button class="btn btn-warning" id="btnSaveTienDo"
+              style="background:#ea580c; color:white; font-weight:700; height:28px; padding:0 12px; font-size:11.5px; border-radius:4px;"
+              title="Lưu tiến độ thực hiện">💾 LƯU TIẾN ĐỘ</button>
+            <button class="btn btn-primary" id="btnNewTask"
+              style="background:#134e2c; color:white; font-weight:700; height:28px; padding:0 10px; font-size:11.5px; border-radius:4px;"
+              title="Thêm chỉ đạo / nhiệm vụ mới">➕ THÊM MỚI</button>
+            <button class="btn btn-danger" id="btnDeleteTask"
+              style="background:#dc2626; color:white; font-weight:700; height:28px; padding:0 10px; font-size:11.5px; border-radius:4px;"
+              title="Xóa nhiệm vụ chỉ đạo đang chọn">🗑️ XÓA</button>
+            <button class="btn btn-success" id="btnExportTaskExcel"
+              style="background:#15803d; color:white; font-weight:700; height:28px; padding:0 12px; font-size:11.5px; border-radius:4px;"
+              title="Xuất toàn bộ bảng theo dõi ra file Excel">📊 XUẤT EXCEL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Thanh lọc tiến độ (1 HÀNG DUY NHẤT) -->
+      <div class="tasks-filter-bar"
+        style="display:flex; gap:6px; align-items:center; background:#ffffff; border:1px solid #e2e8f0; padding:6px 10px; border-radius:4px; margin-bottom:8px;">
+        <span class="tasks-filter-label" style="font-weight:700; font-size:11.5px; color:#334155;">Trạng thái:</span>
+        <select class="filter-select" id="task_filter_status"
+          style="width:135px; height:26px; font-size:11.5px; font-weight:600;">
+          <option value="Tất cả Trạng thái">Tất cả Trạng thái</option>
+          <option value="Trễ hạn">🔴 Trễ hạn</option>
+          <option value="Sắp hạn">🟡 Sắp hạn</option>
+          <option value="Trong hạn">🔵 Trong hạn</option>
+          <option value="Hoàn thành">🟢 Hoàn thành</option>
+        </select>
+
+        <span class="tasks-filter-label" style="font-weight:700; font-size:11.5px; color:#334155; margin-left:4px;">Đơn
+          vị:</span>
+        <select class="filter-select" id="task_filter_donvi" style="max-width:180px; height:26px; font-size:11.5px;">
+          <option value="">Tất cả đơn vị</option>
+        </select>
+
+        <span class="tasks-filter-label" style="font-weight:700; font-size:11.5px; color:#334155; margin-left:4px;">VB
+          chỉ đạo:</span>
+        <select class="filter-select" id="task_filter_vb_chidao"
+          style="max-width:150px; height:26px; font-size:11.5px;">
+          <option value="">Tất cả VB chỉ đạo</option>
+        </select>
+
+        <input type="text" class="filter-input task-search-compact" id="task_txt_search"
+          placeholder="Tìm kiếm nội dung, văn bản, đơn vị, báo cáo, ghi chú..."
+          style="flex:1; height:26px; font-size:11.5px;" />
+
+        <button class="btn btn-primary btn-filter-tasks-compact" id="btn_filter_tasks"
+          style="height:26px; padding:0 12px; font-size:11.5px; font-weight:700;" title="Lọc danh sách công việc">🔍
+          Lọc</button>
+        <button class="btn btn-secondary btn-filter-tasks-compact" id="btnClearTaskFilter"
+          style="height:26px; padding:0 8px; font-size:11.5px;" title="Xóa bộ lọc (Hiển thị lại mặc định)">✕</button>
+      </div>
+
+      <!-- 3. Bảng danh sách công việc cần theo dõi (Chuẩn 9 cột khớp Google Sheet) -->
+      <div class="table-container"
+        style="flex:1; overflow:auto; border:1px solid #cbd5e1; border-radius:4px; background:#fff;">
+        <table class="data-table" id="tableTienDo">
+          <thead>
+            <tr style="background:#134e2c; color:white;">
+              <th style="width:45px; text-align:center; color:white;">STT</th>
+              <th style="min-width:250px; color:white;">Nội dung chỉ đạo</th>
+              <th style="width:120px; text-align:center; color:white;">Văn bản chỉ đạo</th>
+              <th style="width:160px; color:white;">Đơn vị được giao</th>
+              <th style="width:115px; text-align:center; color:white;">Thời hạn</th>
+              <th style="width:130px; text-align:center; color:white;">Tiến độ thực hiện</th>
+              <th style="min-width:220px; color:white;">Văn bản triển khai/ thực hiện</th>
+              <th style="width:110px; text-align:center; color:white;">Trạng thái</th>
+              <th style="min-width:180px; color:white;">Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="tableTienDoBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 4. Thanh thống kê tiến độ phía dưới (Khớp 100% Google Sheet & Desktop) -->
+      <footer class="tasks-footer-bar"
+        style="display:flex; align-items:center; gap:8px; padding:6px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; margin-top:6px;">
+        <span style="font-weight:700; font-size:12px; color:#1e293b;">📊 THỐNG KÊ TIẾN ĐỘ CHỈ ĐẠO:</span>
+        <span class="status-pill done" id="lbl_stat_done"
+          style="background:#d4edda; color:#155724; font-weight:700; padding:3px 10px; border-radius:12px; font-size:11.5px;">✔️
+          Hoàn thành: 0</span>
+        <span class="status-pill" id="lbl_stat_in_term"
+          style="background:#cce5ff; color:#004085; font-weight:700; padding:3px 10px; border-radius:12px; font-size:11.5px;">✅
+          Trong hạn: 0</span>
+        <span class="status-pill" id="lbl_stat_near_due"
+          style="background:#fef9c3; color:#854d0e; font-weight:700; padding:3px 10px; border-radius:12px; font-size:11.5px;">⚠️
+          Sắp hạn (≤5 ngày): 0</span>
+        <span class="status-pill" id="lbl_stat_overdue"
+          style="background:#fee2e2; color:#991b1b; font-weight:700; padding:3px 10px; border-radius:12px; font-size:11.5px;">⛔
+          Trễ hạn / Quá hạn: 0</span>
+        <span style="margin-left:auto; font-size:11.5px; color:#64748b; font-weight:600;" id="lbl_stat_total">Tổng số: 0
+          chỉ đạo</span>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: ⚙️ 4. CÀI ĐẶT (GỒM 2 MỤC CON: QUÉT FILE & ĐỒNG BỘ VBDH)
+         ================================================================ -->
+    <section class="tab-pane" id="pane-tab-settings" style="overflow-y:hidden; padding:0; flex-direction:column;">
+      <!-- Thanh Sub-tabs chuyển đổi giữa 2 mục con của Cài đặt: 1. Quét file hiển thị trước, 2. Đồng bộ VBDH hiển thị sau -->
+      <div class="settings-subnav-bar">
+        <button class="settings-subtab active" id="btnSubtabScanner" data-subtab="scanner" type="button">
+          📁 1. Quét Thư mục File
+        </button>
+        <button class="settings-subtab" id="btnSubtabSync" data-subtab="sync" type="button">
+          ⚡ 2. Đồng bộ & Quét VBDH
+        </button>
+      </div>
+
+      <!-- Mục con 1: Quét Thư mục File (Hiển thị trước) -->
+      <div class="settings-subpane active" id="subpane-settings-scanner"
+        style="overflow-y:auto; padding:10px 12px; flex:1;">
+        <!-- Khung trên: Quản lý thư mục theo dõi tự động -->
+        <div class="desktop-groupbox" style="border-color:#134e2c; margin-bottom:10px;">
+          <div class="desktop-groupbox-title" style="color:#134e2c;">📁 DANH SÁCH THƯ MỤC THEO DÕI TỰ ĐỘNG (QUÉT CẢ THƯ
+            MỤC CON)</div>
+          <p style="font-size:12px; font-style:italic; color:#15803d; margin-bottom:6px;">
+            💡 Tự động phân tích tên file theo 2 cấu trúc chuẩn: 1) teenloaivb_đơnvi_so_ngaythangnam_trichyeu 2)
+            teenloaivb_so_đơnvi_ngaythangnam_trichyeu
+          </p>
+
+          <div id="scanFoldersList" class="scanner-folders-list"></div>
+
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button class="btn btn-secondary btn-sm" id="btnAddScanFolder" style="font-weight:700;">➕ Thêm thư mục theo
+              dõi</button>
+            <button class="btn btn-danger btn-sm" id="btnRemoveScanFolder" style="background:#fee2e2; color:#dc2626;">❌
+              Xóa thư mục</button>
+            <button class="btn btn-success btn-sm" id="btnStartFolderScan" style="font-weight:700; margin-left:6px;">🔄
+              BẮT ĐẦU QUÉT TẤT CẢ THƯ MỤC</button>
+          </div>
+        </div>
+
+        <!-- Khung dưới: Danh sách File mới quét được / Chờ phân loại -->
+        <div class="desktop-groupbox" style="border-color:#1e3a8a; flex:1; display:flex; flex-direction:column;">
+          <div class="desktop-groupbox-title" style="color:#1e3a8a; margin-bottom:6px;">
+            ⏳ DANH SÁCH FILE MỚI QUÉT ĐƯỢC / CHỜ PHÂN LOẠI (HỖ TRỢ CHỌN NHIỀU FILE & XÓA)
+          </div>
+
+          <!-- Thanh công cụ chọn & xóa file chờ -->
+          <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <button class="btn btn-secondary btn-sm" id="btnSelectAllPending">☑ Chọn tất cả (Ctrl+A)</button>
+            <button class="btn btn-secondary btn-sm" id="btnDeselectAllPending">☐ Bỏ chọn</button>
+            <button class="btn btn-danger btn-sm" id="btnDeleteSelectedPending"
+              style="background:#fee2e2; color:#dc2626; font-weight:700;">
+              🗑️ Xóa file chờ đã chọn (Delete)
+            </button>
+          </div>
+
+          <div class="table-container"
+            style="border:1px solid var(--border-color); border-radius:3px; max-height:420px;">
+            <table class="data-table" id="tablePendingFiles">
+              <thead>
+                <tr>
+                  <th style="width:34px; text-align:center;"><input type="checkbox" id="chkSelectAllPending" /></th>
+                  <th class="col-stt" style="width:42px; text-align:center;">STT</th>
+                  <th style="width:130px;">Số hiệu nhận diện</th>
+                  <th style="width:180px;">Đơn vị</th>
+                  <th style="min-width:320px;">Trích yếu</th>
+                  <th style="min-width:360px;">Đường dẫn file trên máy tính</th>
+                </tr>
+              </thead>
+              <tbody id="tablePendingFilesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mục con 2: Đồng bộ & Quét VBDH (Hiển thị sau) -->
+      <div class="settings-subpane" id="subpane-settings-sync"
+        style="display:none; overflow-y:auto; padding:10px 12px; flex:1;">
+        <div class="sync-grid-container">
+          <!-- 1. CỘT TRÁI: TÀI KHOẢN + ĐIỀU KHIỂN + LỊCH ĐỊNH KỲ (420px) -->
+          <div class="sync-left-column">
+            <!-- Khung 1: Chọn tài khoản quét (Checkboxes) -->
+            <div class="desktop-groupbox" style="border-color:#134e2c;">
+              <div class="desktop-groupbox-title" style="color:#134e2c;">👤 CHỌN TÀI KHOẢN ĐỂ QUÉT TỰ ĐỘNG</div>
+              <div id="syncAccountsList" class="sync-accounts-box"></div>
+              <div style="display:flex; gap:6px; margin-top:6px; align-items:center; flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" type="button" id="btnSelectAllSyncAccounts">✓ Chọn tất
+                  cả</button>
+                <button class="btn btn-secondary btn-sm" type="button" id="btnDeselectAllSyncAccounts">✗ Bỏ
+                  chọn</button>
+                <button class="btn btn-success btn-sm" type="button" id="btnOpenAddAccountModal"
+                  style="margin-left:auto; font-weight:700;">➕ Thêm TK</button>
+                <button class="btn btn-secondary btn-sm" type="button" id="btnOpenManageAccountsModal"
+                  style="font-weight:700; background:#e0f2fe; color:#0369a1;">🔑 Mật khẩu</button>
+              </div>
+            </div>
+
+            <!-- Khung 2: Điều khiển tiến trình cào dữ liệu -->
+            <div class="desktop-groupbox" style="border-color:#1e3a8a;">
+              <div class="desktop-groupbox-title" style="color:#1e3a8a;">⚡ ĐIỀU KHIỂN TIẾN TRÌNH CÀO DỮ LIỆU</div>
+              <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px; font-size:12px;">
+                <div style="display:flex; gap:16px;">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" id="chkHeadless" />
+                    <span>Ẩn trình duyệt Edge (Chạy ngầm)</span>
+                  </label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" id="chkStopDuplicates" checked />
+                    <span>Dừng khi trùng cả trang</span>
+                  </label>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
+                  <span>Số trang tối đa:</span>
+                  <input type="number" id="txtMaxPages" value="50" min="1" max="200"
+                    style="width:65px; height:24px; padding:0 6px; border:1px solid #cbd5e1; border-radius:3px;" />
+                </div>
+              </div>
+
+              <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <button class="btn btn-success" id="btnStartSync" style="flex:1; height:32px; font-weight:700;">▶ BẮT
+                  ĐẦU QUÉT</button>
+                <button class="btn btn-danger" id="btnStopSync" disabled style="flex:1; height:32px; font-weight:700;">⏹
+                  DỪNG QUÉT</button>
+              </div>
+
+              <button class="btn btn-warning" id="btnOpenPasteModal"
+                style="width:100%; height:30px; font-size:12px; font-weight:700;">
+                📥 Nhập dữ liệu từ Clipboard (Dán từ Web VBDH)
+              </button>
+            </div>
+
+            <!-- Khung 3: Khung giờ quét định kỳ hàng ngày (Gom từ Cài đặt) -->
+            <div class="desktop-groupbox" style="border-color:#b45309; background:#fffbeb;">
+              <div class="desktop-groupbox-title" style="color:#854d0e;">⏰ KHUNG GIỜ QUÉT ĐỊNH KỲ HÀNG NGÀY</div>
+              <div style="display:flex; flex-direction:column; gap:6px; font-size:12px;">
+                <label style="font-weight:600; color:#475569;">Các mốc giờ quét (cách nhau dấu phẩy, vd: 07:30, 11:30,
+                  17:00):</label>
+                <input type="text" id="cfg_auto_sync_time" class="filter-input" value="07:30, 11:30, 17:00"
+                  style="width:100%;" />
+
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin-top:2px;">
+                  <input type="checkbox" id="cfg_auto_sync_enabled" />
+                  <span>Bật tự động quét ngầm theo lịch hàng ngày</span>
+                </label>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
+                  <button class="btn btn-warning" id="btnSaveSchedule"
+                    style="background:#854d0e; color:white; font-weight:700;">
+                    💾 Lưu cấu hình & Áp dụng
+                  </button>
+                  <span id="lbl_sched_status" style="font-size:11px; font-weight:600; color:#92400e;">Trạng thái: Chưa
+                    bật</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. CỘT PHẢI: LIVE CONSOLE + LỊCH SỬ ĐỒNG BỘ -->
+          <div class="sync-right-column">
+            <!-- Live Console -->
+            <div class="desktop-groupbox" style="display:flex; flex-direction:column; flex:1; min-height:220px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                <span class="desktop-groupbox-title" style="color:#0f172a; margin-bottom:0;">🖥️ NHẬT KÝ TIẾN TRÌNH CÀO
+                  (LIVE CONSOLE):</span>
+                <span class="status-pill doing" id="lblSyncStatusPill" style="font-size:11px;">Sẵn sàng</span>
+              </div>
+              <!-- Progress bar tương tự TTK -->
+              <div class="sync-progressbar" id="syncProgressbar">
+                <div class="sync-progressbar-inner"></div>
+              </div>
+              <div class="console-box" id="syncLiveConsole" style="flex:1; min-height:170px;">[INFO] Hệ thống sẵn sàng.
+                Nhấn "Bắt đầu quét" để cào dữ liệu từ Portal VBDH.</div>
+            </div>
+
+            <!-- Lịch sử đồng bộ -->
+            <div class="desktop-groupbox" style="max-height:240px; display:flex; flex-direction:column;">
+              <span class="desktop-groupbox-title" style="color:#334155; margin-bottom:6px;">📋 LỊCH SỬ ĐỒNG BỘ GẦN
+                ĐÂY:</span>
+              <div class="table-container"
+                style="max-height:180px; border:1px solid var(--border-color); border-radius:3px;">
+                <table class="data-table" id="tableSyncHistory">
+                  <thead>
+                    <tr>
+                      <th>Thời gian</th>
+                      <th>Tài khoản</th>
+                      <th style="text-align:center;">Trạng thái</th>
+                      <th style="text-align:center;">Mới</th>
+                      <th style="text-align:center;">Cập nhật</th>
+                      <th style="text-align:center;">Bỏ qua</th>
+                      <th>Ghi chú</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableSyncHistoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====================================================================
+       3. BOTTOM STATUSBAR (24px - HIỂN THỊ TÊN TÁC GIẢ BÊN GÓC TRÁI)
+       ==================================================================== -->
+  <footer class="app-statusbar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="statusbar-brand">QUẢN LÝ VÀ THEO DÕI VĂN BẢN • LÊ MINH HOÀNG</span>
+      <span style="color:#94a3b8;">|</span>
+      <span id="lblStatusLeft">Hệ thống sẵn sàng làm việc • SQLite Offline</span>
+      <span id="lblStatusSelected" style="font-weight:700; color:#15803d; margin-left:8px;"></span>
+    </div>
+    <div style="display:flex; align-items:center;">
+      <span id="lblLanIp" style="display:none;"></span>
+    </div>
+  </footer>
+
+  <!-- ====================================================================
+       5. MODALS (DETAIL, CLIPBOARD PASTE, LINK DOCS)
+       ==================================================================== -->
+
+  <!-- Modal 1: Chi tiết Văn bản (Khớp 100% open_doc_detail_window trong Desktop) -->
+  <div class="modal-overlay" id="modalDocDetail">
+    <div class="modal-dialog" style="max-width:760px; width:92%;">
+      <div class="modal-header" style="background:#1e3a8a; color:white;">
+        <span class="modal-title" id="modalDocDetailTitle" style="color:white; font-size:13px; font-weight:700;">📄 CHI
+          TIẾT VĂN BẢN</span>
+        <button class="modal-close" style="color:white;" onclick="closeModal('modalDocDetail')">&times;</button>
+      </div>
+      <div class="modal-body" id="docDetailBody" style="padding:14px 16px;"></div>
+      <div class="modal-footer" style="background:#f1f5f9; padding:8px 16px;">
+        <button class="btn btn-success" id="btnDetailOpenFile" style="display:none; font-weight:700;">📂 Mở tệp đính kèm
+          trên máy</button>
+        <button class="btn btn-secondary" onclick="closeModal('modalDocDetail')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Nhập dữ liệu từ Clipboard (Dán từ Web VBDH) - DÀNH CHO TAB 2 -->
+  <div class="modal-overlay" id="modalPaste">
+    <div class="modal-dialog" style="max-width:720px; width:92%;">
+      <div class="modal-header" style="background:#134e2c; color:white;">
+        <span class="modal-title" style="color:white; font-size:13px; font-weight:700;">📥 NHẬP DỮ LIỆU TỪ CLIPBOARD
+          (DÁN TỪ WEB VBDH)</span>
+        <button class="modal-close" style="color:white;" onclick="closeModal('modalPaste')">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:14px;">
+        <div
+          style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:8px 12px; margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+          <label style="font-size:12px; font-weight:700; color:#1e293b; white-space:nowrap;">Ghi nhận vào Tài khoản
+            nguồn:</label>
+          <select id="selPasteAccount" class="filter-select" style="flex:1;"></select>
+        </div>
+
+        <div>
+          <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">
+            Dán (Ctrl+V) nội dung bảng văn bản đã sao chép từ Web vào ô dưới:
+          </label>
+          <textarea id="txtPasteArea" rows="9"
+            style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:4px; font-family:monospace; font-size:12px;"
+            placeholder="Dán nội dung bảng văn bản vào đây..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer" style="background:#f8fafc; padding:8px 14px;">
+        <button class="btn btn-secondary" onclick="closeModal('modalPaste')">Hủy</button>
+        <button class="btn btn-success" id="btnSubmitPaste" style="font-weight:700;">✔ Nhập vào Cơ sở dữ liệu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Chọn văn bản liên kết (Multi-select Dialog khớp Desktop) -->
+  <div class="modal-overlay" id="modalLinkDocs">
+    <div class="modal-dialog" style="max-width:680px; width:92%;">
+      <div class="modal-header" style="background:#f1f5f9; border-bottom:1px solid #e2e8f0;">
+        <span class="modal-title" id="modalLinkDocsTitle" style="color:#1e3a8a; font-size:13px; font-weight:700;">🔗
+          CHỌN VĂN BẢN LIÊN KẾT</span>
+        <button class="modal-close" onclick="closeModal('modalLinkDocs')">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:12px;">
+        <div style="margin-bottom:8px;">
+          <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin-bottom:3px;">🔍 Tìm
+            nhanh (Số hiệu, trích yếu, loại VB):</label>
+          <input type="text" class="filter-input" id="txtLinkDocsSearch" placeholder="Nhập để lọc nhanh danh sách..."
+            style="width:100%;" onkeyup="filterLinkDocsTable()" />
+        </div>
+        <div class="table-container"
+          style="max-height:360px; overflow-y:auto; border:1px solid var(--border-color); border-radius:3px;">
+          <table class="data-table" id="tableLinkDocs">
+            <thead>
+              <tr>
+                <th style="width:34px; text-align:center;"><input type="checkbox" id="chkLinkDocsHeader"
+                    onchange="toggleAllLinkDocs(this.checked)" /></th>
+                <th style="width:120px; text-align:center;">Số hiệu</th>
+                <th>Trích yếu nội dung</th>
+                <th style="width:140px;">Cơ quan / Đơn vị</th>
+                <th style="width:90px; text-align:center;">Ngày BH</th>
+              </tr>
+            </thead>
+            <tbody id="tableLinkDocsBody"></tbody>
+          </table>
+        </div>
+        <div
+          style="margin-top:6px; font-size:11.5px; color:var(--text-muted); display:flex; justify-content:space-between;">
+          <span id="lblLinkDocsSelected">Đã chọn: 0 văn bản</span>
+        </div>
+      </div>
+      <div class="modal-footer" style="background:#f8fafc; padding:8px 12px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalLinkDocs')">Hủy</button>
+        <button type="button" class="btn btn-success" onclick="confirmLinkDocsSelection()" style="font-weight:700;">✅
+          Xác nhận liên kết</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Context Menu (Chuột phải) cho Bảng Web Tab 1 -->
+  <div id="webContextMenu" class="desktop-context-menu">
+    <div class="menu-item" onclick="triggerWebContext('view')">📄 Xem chi tiết đầy đủ</div>
+    <div class="menu-item" onclick="triggerWebContext('open_linked_file')">📂 Mở tệp đính kèm / Tệp liên kết</div>
+    <div class="menu-item" onclick="triggerWebContext('view_cross_links')">🔗 Xem liên kết giữa các tab</div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" onclick="triggerWebContext('toggle_deadline')">⏱️ Đánh dấu / Bỏ Có thời hạn</div>
+    <div class="menu-item" onclick="triggerWebContext('tham_dinh_van_ban')">⚖️ Gửi thẩm định văn bản</div>
+    <div class="menu-item" onclick="triggerWebContext('theo_doi_chi_dao')">📌 Giao việc / Theo dõi chỉ đạo</div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" onclick="triggerWebContext('copy_skh')">📋 Sao chép Số ký hiệu VB</div>
+    <div class="menu-item" onclick="triggerWebContext('copy_ty')">📋 Sao chép Trích yếu nội dung</div>
+    <div class="menu-item" onclick="triggerWebContext('copy_pa')">📋 Sao chép Phương án đề xuất</div>
+    <div class="menu-item" onclick="triggerWebContext('copy_full')">📋 Sao chép Toàn bộ thông tin</div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" onclick="triggerWebContext('export_excel')">📊 Xuất danh sách ra Excel</div>
+  </div>
+
+  <!-- Context Menu (Chuột phải) cho Bảng File Tab 2 -->
+  <div id="fileContextMenu" class="desktop-context-menu">
+    <div class="menu-item" onclick="triggerFileContext('view')">📄 Xem chi tiết đầy đủ</div>
+    <div class="menu-item" onclick="triggerFileContext('view_cross_links')">🔗 Xem liên kết giữa các tab</div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" onclick="triggerFileContext('toggle_deadline')">⏱️ Đánh dấu / Bỏ Có thời hạn</div>
+    <div class="menu-item" id="ctxMenuFileThamDinh" style="display:none;"
+      onclick="triggerFileContext('tham_dinh_van_ban')">⚖️ Gửi thẩm định văn bản</div>
+    <div class="menu-item" onclick="triggerFileContext('theo_doi_chi_dao')">📌 Giao việc / Theo dõi chỉ đạo</div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" onclick="triggerFileContext('open_file')">📂 Mở tệp đính kèm / Tệp liên kết</div>
+    <div class="menu-item" onclick="triggerFileContext('copy_skh')">📋 Sao chép Số ký hiệu VB</div>
+    <div class="menu-item" onclick="triggerFileContext('copy_ty')">📋 Sao chép Trích yếu</div>
+  </div>
+
+  <!-- Modal Quản lý Tài khoản & Mật khẩu VBDH (Đồng bộ Desktop) -->
+  <div class="modal-overlay" id="modalManageAccounts">
+    <div class="modal-dialog" style="max-width:760px; width:92%;">
+      <div class="modal-header" style="background:#1e3a8a; color:white;">
+        <span class="modal-title" style="color:white; font-size:13px; font-weight:700;">👤 QUẢN LÝ TÀI KHOẢN & MẬT KHẨU
+          CỔNG VBDH</span>
+        <button class="modal-close" style="color:white;" onclick="closeModal('modalManageAccounts')">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:14px 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <p style="font-size:12px; color:#475569; margin:0;">
+            Cập nhật mật khẩu chính xác cho từng tài khoản để hệ thống có thể đăng nhập và cào dữ liệu tự động.
+          </p>
+          <button class="btn btn-success btn-sm" id="btnManageOpenAddAccount"
+            style="font-weight:700; white-space:nowrap;">
+            ➕ Thêm tài khoản mới
+          </button>
+        </div>
+        <div class="table-container"
+          style="max-height:320px; overflow-y:auto; border:1px solid var(--border-color); border-radius:4px;">
+          <table class="data-table" id="tableManageAccounts">
+            <thead>
+              <tr>
+                <th style="width:140px;">Tên tài khoản</th>
+                <th style="min-width:180px;">Họ tên / Đơn vị</th>
+                <th style="width:105px; text-align:center;">Số VB CSDL</th>
+                <th style="width:110px; text-align:center;">Mật khẩu</th>
+                <th style="width:130px;">Lần quét gần nhất</th>
+                <th style="width:110px; text-align:center;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tableManageAccountsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer" style="background:#f8fafc; padding:8px 14px;">
+        <button class="btn btn-secondary" onclick="closeModal('modalManageAccounts')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm Tài khoản Đơn vị Mới (Nhập Tên tài khoản & Mật khẩu đơn vị mới) -->
+  <div class="modal-overlay" id="modalAddAccount" style="z-index:1060;">
+    <div class="modal-dialog" style="max-width:480px; width:92%;">
+      <div class="modal-header" style="background:#134e2c; color:white;">
+        <span class="modal-title" style="color:white; font-size:13px; font-weight:700;">➕ THÊM TÀI KHOẢN VÀ MẬT KHẨU ĐƠN
+          VỊ MỚI</span>
+        <button class="modal-close" style="color:white;" onclick="closeModal('modalAddAccount')">&times;</button>
+      </div>
+      <form id="formAddAccount" class="modal-body" style="padding:16px;">
+        <p style="font-size:12px; color:#15803d; margin-bottom:12px; font-weight:600;">
+          💡 Nhập tên tài khoản, mật khẩu và tên đơn vị để hệ thống đăng nhập và quét tự động.
+        </p>
+
+        <div class="login-field-group">
+          <label for="addAccUsername">Tên tài khoản (Username):</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="addAccUsername" class="filter-input" style="flex:1;"
+              placeholder="Ví dụ: vanthu.quan1, doi4.pv01..." required />
+            <button type="button" class="btn btn-secondary"
+              style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; cursor:default;"
+              title="Tên tài khoản" tabindex="-1">👤</button>
+          </div>
+        </div>
+
+        <div class="login-field-group">
+          <label for="addAccPassword">Mật khẩu VBDH:</label>
+          <div style="display:flex; gap:6px;">
+            <input type="password" id="addAccPassword" class="filter-input" style="flex:1;"
+              placeholder="Nhập mật khẩu VBDH..." required />
+            <button type="button" id="btnToggleAddAccPwd" class="btn btn-secondary"
+              style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center;"
+              title="Xem/Ẩn mật khẩu">👁</button>
+          </div>
+        </div>
+
+        <div class="login-field-group">
+          <label for="addAccFullName">Họ tên / Đơn vị mới:</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="addAccFullName" class="filter-input" style="flex:1;"
+              placeholder="Ví dụ: Văn thư Công an Quận 1, Đội 4 PV01..." />
+            <button type="button" class="btn btn-secondary"
+              style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; cursor:default;"
+              title="Đơn vị" tabindex="-1">🏢</button>
+          </div>
+        </div>
+
+        <div id="addAccErrorAlert" class="login-error-alert" style="display:none;"></div>
+
+        <div class="modal-footer" style="padding:8px 0 0 0; background:transparent; margin-top:12px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalAddAccount')">Hủy</button>
+          <button type="submit" class="btn btn-success" style="font-weight:700;">💾 Lưu tài khoản mới</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Chỉnh sửa Mật khẩu Tài khoản -->
+  <div class="modal-overlay" id="modalEditAccountPassword" style="z-index:1060;">
+    <div class="modal-dialog" style="max-width:440px; width:92%;">
+      <div class="modal-header" style="background:#1e3a8a; color:white;">
+        <span class="modal-title" style="color:white; font-size:13px; font-weight:700;">🔑 CẬP NHẬT MẬT KHẨU TÀI
+          KHOẢN</span>
+        <button class="modal-close" style="color:white;"
+          onclick="closeModal('modalEditAccountPassword')">&times;</button>
+      </div>
+      <form id="formEditAccountPassword" class="modal-body" style="padding:16px;">
+        <div class="login-field-group">
+          <label for="editAccUsername">Tên tài khoản:</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="editAccUsername" class="filter-input" readonly style="flex:1; background:#f1f5f9;" />
+            <button type="button" class="btn btn-secondary"
+              style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; cursor:default;"
+              title="Tên tài khoản" tabindex="-1">👤</button>
+          </div>
+        </div>
+
+        <div class="login-field-group">
+          <label for="editAccFullName">Họ tên / Đơn vị:</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="editAccFullName" class="filter-input" style="flex:1;" />
+            <button type="button" class="btn btn-secondary"
+              style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; cursor:default;"
+              title="Đơn vị" tabindex="-1">🏢</button>
+          </div>
+        </div>
+
+        <div class="login-field-group">
+          <label for="editAccPassword">Mật khẩu VBDH mới:</label>
+          <div style="display:flex; gap:6px;">
+            <input type="password" id="editAccPassword" class="filter-input" style="flex:1;"
+              placeholder="Nhập mật khẩu mới..." required />
+            <button type="button" id="btnToggleEditAccPwd" class="btn btn-secondary"
+              style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center;"
+              title="Xem/Ẩn mật khẩu">👁</button>
+          </div>
+        </div>
+
+        <div id="editAccErrorAlert" class="login-error-alert" style="display:none;"></div>
+
+        <div class="modal-footer" style="padding:8px 0 0 0; background:transparent; margin-top:12px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditAccountPassword')">Hủy</button>
+          <button type="submit" class="btn btn-success" style="font-weight:700;">💾 Lưu mật khẩu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Cập nhật Vòng Thẩm định (Trả / Gửi lại / Thông qua / Ban hành) -->
+  <!-- Modal Cập nhật Tiến độ Thẩm định (Trả / Gửi lại / Thông qua / Ban hành) -->
+  <div class="modal-overlay" id="modalThamDinhRound">
+    <div class="modal-dialog" style="max-width:620px; width:92%;">
+      <div class="modal-header" style="background:#1e3a8a; color:white;">
+        <span class="modal-title" style="color:white; font-size:13px; font-weight:700;">🔄 CẬP NHẬT VÒNG THẨM ĐỊNH (TRẢ
+          / GỬI LẠI)</span>
+        <span class="modal-title" style="color:white; font-size:13px; font-weight:700;">🔄 TIẾN ĐỘ THẨM ĐỊNH (TRẢ / GỬI
+          LẠI)</span>
+        <button class="modal-close" style="color:white;" onclick="closeModal('modalThamDinhRound')">&times;</button>
+      </div>
+      <form id="formThamDinhRound" class="modal-body" style="padding:16px;">
+        <input type="hidden" id="round_td_id" />
+        <input type="hidden" id="round_so_lan" value="1" />
+
+        <div style="display:flex; gap:12px; margin-bottom:12px;">
+          <div style="flex:0 0 120px;">
+            <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Vòng
+              số:</label>
+            <select id="round_so_lan" class="filter-select" style="width:100%; height:30px;">
+              <option value="1">Lần 1</option>
+              <option value="2">Lần 2</option>
+              <option value="3">Lần 3</option>
+              <option value="4">Lần 4</option>
+              <option value="5">Lần 5</option>
+              <option value="6">Lần 6</option>
+            </select>
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Thao tác
+              / Kết quả thẩm định:</label>
+            <select id="round_thao_tac" class="filter-select" style="width:100%; height:30px; font-weight:600;">
+              <option value="Đã trả yêu cầu chỉnh sửa">↩️ Đã trả lần này (Yêu cầu phòng nghiệp vụ chỉnh sửa, bổ sung)
+              </option>
+              <option value="Gửi thẩm định lại">📤 Phòng nghiệp vụ gửi thẩm định lại vòng tiếp theo</option>
+              <option value="Đã thông qua">✅ Đã thông qua (Đạt yêu cầu thẩm định)</option>
+              <option value="Đã ban hành chính thức">🎉 Đã ban hành chính thức</option>
+            </select>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Thao tác
+              / Kết quả thẩm định:</label>
+            <select id="round_thao_tac" class="filter-select" style="width:100%; height:30px; font-weight:600;">
+              <option value="Đã trả yêu cầu chỉnh sửa">↩️ Đã trả lần này (Yêu cầu phòng nghiệp vụ chỉnh sửa, bổ sung)
+              </option>
+              <option value="Gửi thẩm định lại">📤 Phòng nghiệp vụ gửi thẩm định lại tiếp theo</option>
+              <option value="Đã thông qua">✅ Đã thông qua (Đạt yêu cầu thẩm định)</option>
+              <option value="Đã ban hành chính thức">🎉 Đã ban hành chính thức</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:12px; margin-bottom:12px;">
+            <div style="flex:1;">
+              <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Ngày
+                thực
+                hiện:</label>
+              <input type="date" id="round_ngay" class="filter-input" style="width:100%; height:30px;" required />
+            </div>
+            <div style="flex:1;">
+              <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Người
+                xử
+                lý / Chuyên viên:</label>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Người
+                xử lý:</label>
+              <input type="text" id="round_nguoi_xu_ly" class="filter-input" style="width:100%; height:30px;"
+                placeholder="Tên cán bộ thụ lý..." />
+              placeholder="Tên người xử lý..." />
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="font-size:11.5px; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Ý kiến
+              thẩm
+              định / Lý do trả / Nội dung yêu cầu hoàn thiện:</label>
+            <textarea id="round_y_kien" class="filter-input"
+              style="width:100%; height:80px; padding:6px; resize:vertical;"
+              placeholder="Ghi rõ các điều, khoản, nội dung yêu cầu đơn vị chỉnh sửa hoặc kết luận..."
+              required></textarea>
+          </div>
+
+          <!-- Khung nhập số chính thức (chỉ hiện khi chọn Đã ban hành chính thức) -->
+          <div id="round_box_ban_hanh"
+            style="display:none; padding:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; margin-bottom:12px;">
+            <div style="font-weight:700; color:#1e40af; font-size:12px; margin-bottom:6px;">Thông tin văn bản ban hành
+              chính thức:</div>
+            <div style="display:flex; gap:10px; margin-bottom:6px;">
+              <div style="flex:1;">
+                <label style="font-size:11px; font-weight:600; color:#1e3a8a; display:block; margin-bottom:2px;">Số văn
+                  bản:</label>
+                <input type="text" id="round_so_chinh_thuc" class="filter-input" style="width:100%; height:28px;"
+                  placeholder="VD: 152/QĐ-CAT-PV01" />
+              </div>
+              <div style="flex:1;">
+                <label style="font-size:11px; font-weight:600; color:#1e3a8a; display:block; margin-bottom:2px;">Ngày
+                  ban
+                  hành:</label>
+                <input type="date" id="round_ngay_chinh_thuc" class="filter-input" style="width:100%; height:28px;" />
+              </div>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:600; color:#1e3a8a; display:block; margin-bottom:2px;">File
+                chính
+                thức (PDF):</label>
+              <input type="text" id="round_file_chinh_thuc" class="filter-input" style="width:100%; height:28px;"
+                placeholder="Đường dẫn file chính thức..." />
+            </div>
+          </div>
+
+          <div class="modal-footer"
+            style="padding:10px 0 0 0; background:transparent; display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modalThamDinhRound')">Hủy</button>
+            <button type="submit" class="btn btn-primary" style="background:#1e3a8a; font-weight:700;">💾 Lưu tiến độ
+              vòng
+              này</button>
+            <button type="submit" class="btn btn-primary" style="background:#1e3a8a; font-weight:700;">💾 Lưu tiến
+              độ</button>
+          </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Chọn Văn bản Nguồn (Tra cứu VB Web hoặc Quản lý VB File) -->
+  <div class="modal-overlay" id="modalPickDocSource">
+    <div class="modal-dialog" style="max-width:820px; width:95%;">
+      <div class="modal-header" style="background:#134e2c; color:white;">
+        <span class="modal-title" style="color:white; font-size:13px; font-weight:700;">🔍 CHỌN VĂN BẢN NGUỒN TỪ TRA CỨU
+          VB HOẶC QUẢN LÝ VB</span>
+        <button class="modal-close" style="color:white;" onclick="closeModal('modalPickDocSource')">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:14px;">
+        <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center; flex-wrap:wrap;">
+          <select id="pick_doc_source_type" class="filter-select" style="height:30px; font-weight:600;">
+            <option value="all">📂 Tất cả nguồn (Web & File)</option>
+            <option value="file">📝 2. Quản lý văn bản (File Word/PDF)</option>
+            <option value="web">🌐 1. Tra cứu văn bản (Web VBDH PDF)</option>
+          </select>
+          <input type="text" id="pick_doc_keyword" class="filter-input" style="flex:1; min-width:200px; height:30px;"
+            placeholder="Nhập số ký hiệu, trích yếu để tìm nhanh..." />
+          <button type="button" id="btnSearchPickDocs" class="btn btn-primary" style="height:30px; font-weight:700;">🔍
+            Tìm</button>
+        </div>
+        <div style="max-height:360px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:4px;">
+          <table class="data-table" id="tablePickDocs" style="font-size:11.5px;">
+            <thead>
+              <tr>
+                <th style="width:35px; text-align:center;">Chọn</th>
+                <th style="width:70px; text-align:center;">Nguồn</th>
+                <th style="width:110px; text-align:center;">Số hiệu</th>
+                <th style="width:85px; text-align:center;">Ngày BH</th>
+                <th style="width:140px;">Cơ quan / Đơn vị</th>
+                <th style="min-width:240px;">Trích yếu</th>
+                <th style="width:65px; text-align:center;">File</th>
+              </tr>
+            </thead>
+            <tbody id="tablePickDocsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer"
+        style="padding:10px 14px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
+        <span id="lblSelectedPickDocInfo" style="font-size:12px; font-weight:600; color:#1e3a8a;">Chưa chọn văn bản
+          nào</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalPickDocSource')">Hủy</button>
+          <button type="button" class="btn btn-success" id="btnConfirmPickDoc" style="font-weight:700;" disabled>✅ Sử
+            dụng văn bản này</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ý kiến thẩm định / Yêu cầu chỉnh sửa -->
+  <div class="modal-overlay" id="modalYKienThamDinh">
+    <div class="modal-dialog" style="max-width:620px; width:92%;">
+      <div class="modal-header" style="background:#1e3a8a; color:white;">
+        <span class="modal-title" style="color:white; font-size:13px; font-weight:700;">💬 Ý KIẾN THẨM ĐỊNH / YÊU CẦU
+          CHỈNH SỬA CỦA LÃNH ĐẠO</span>
+        <button type="button" class="modal-close" style="color:white;"
+          onclick="closeModal('modalYKienThamDinh')">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:16px;">
+        <p style="font-size:12px; color:#475569; margin-bottom:8px;">
+          Nhập hoặc xem nội dung ý kiến thẩm định, lý do trả hồ sơ hoặc kết luận phê duyệt của Lãnh đạo:
+        </p>
+        <textarea id="td_y_kien_tham_dinh" class="filter-input"
+          style="width:100%; height:160px; font-size:12px; padding:8px; resize:vertical; line-height:1.5;"
+          placeholder="Nội dung ý kiến thẩm định, yêu cầu chỉnh sửa, bổ sung..."></textarea>
+      </div>
+      <div class="modal-footer"
+        style="padding:10px 16px; background:#f8fafc; display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalYKienThamDinh')">Đóng</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmYKienModal"
+          style="font-weight:700; background:#1e3a8a;">✔ Xác nhận & Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tiến trình xử lý (Trả / Gửi lại các vòng) -->
+  <div class="modal-overlay" id="modalTienTrinhRounds">
+    <div class="modal-dialog" style="max-width:740px; width:92%;">
+      <div class="modal-header" style="background:#d97706; color:white;">
+        <span class="modal-title" style="color:white; font-size:13px; font-weight:700;">📜 LỊCH SỬ TIẾN TRÌNH CÁC VÒNG
+          THẨM ĐỊNH (TRẢ / GỬI LẠI)</span>
+        <button type="button" class="modal-close" style="color:white;"
+          onclick="closeModal('modalTienTrinhRounds')">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12px; font-weight:700; color:#334155;">Danh sách các lượt xử lý:</span>
+          <span id="lbl_round_summary" style="font-weight:600; color:#1e3a8a; font-size:12px;">0 lượt</span>
+        </div>
+        <div id="td_box_rounds_history"
+          style="max-height:260px; min-height:90px; overflow-y:auto; background:white; border:1px solid #cbd5e1; border-radius:4px; padding:8px 12px; font-size:12px; color:#334155;">
+          <em style="color:#94a3b8;">Chưa có lịch sử gửi/trả. Bấm nút "🔄 TIẾN ĐỘ TRẢ / GỬI LẠI" để ghi nhận.</em>
+        </div>
+      </div>
+      <div class="modal-footer"
+        style="padding:10px 16px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
+        <button type="button" class="btn btn-warning" id="btnRoundModalAddNext"
+          style="background:#d97706; color:white; font-weight:700;">➕ Cập nhật lượt tiếp theo</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalTienTrinhRounds')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Liên kết Đồng bộ 5 phân hệ (Cùng Số hiệu & Ngày ban hành) -->
+  <div class="modal-overlay" id="modalCrossLinks" style="z-index:1060;">
+    <div class="modal-dialog" style="max-width:780px; width:94%;">
+      <div class="modal-header" style="background:#1e3a8a; color:white;">
+        <span class="modal-title" id="modalCrossLinksTitle" style="color:white; font-size:13px; font-weight:700;">🔗
+          LIÊN KẾT ĐỒNG BỘ GIỮA CÁC MỤC (CÙNG SỐ HIỆU & NGÀY BAN HÀNH)</span>
+        <button type="button" class="modal-close" style="color:white;"
+          onclick="closeModal('modalCrossLinks')">&times;</button>
+      </div>
+      <div class="modal-body" id="crossLinksModalBody" style="padding:14px 16px; max-height:70vh; overflow-y:auto;">
+      </div>
+      <div class="modal-footer" style="padding:8px 14px; background:#f8fafc; display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalCrossLinks')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Đăng nhập Hệ thống -->
+  <div id="loginOverlay" class="login-overlay" style="display:none;">
+    <div class="login-modal-card">
+      <div class="login-modal-header">
+        <img src="/static/img/icon1.png" alt="Logo" class="login-modal-logo" />
+        <div>
+          <div class="login-modal-title">QUẢN LÝ VÀ THEO DÕI VĂN BẢN</div>
+          <div class="login-modal-subtitle">LÊ MINH HOÀNG • ĐĂNG NHẬP HỆ THỐNG</div>
+        </div>
+      </div>
+      <form id="loginForm" class="login-modal-body">
+        <div class="login-modal-heading">🔐 XÁC THỰC NGƯỜI DÙNG</div>
+        <p class="login-modal-desc">Vui lòng đăng nhập tài khoản để sử dụng hệ thống</p>
+
+        <div class="login-field-group">
+          <label for="loginUsername">Tên đăng nhập:</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="loginUsername" class="filter-input" style="flex:1;"
+              placeholder="Nhập tên đăng nhập..." autocomplete="username" required />
+            <button type="button" class="btn btn-secondary"
+              style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; cursor:default;"
+              title="Tên đăng nhập" tabindex="-1">👤</button>
+          </div>
+        </div>
+
+        <div class="login-field-group">
+          <label for="loginPassword">Mật khẩu:</label>
+          <div style="display:flex; gap:6px;">
+            <input type="password" id="loginPassword" class="filter-input" style="flex:1;"
+              placeholder="Nhập mật khẩu..." autocomplete="current-password" required />
+            <button type="button" id="btnToggleLoginPwd" class="btn btn-secondary"
+              style="width:36px; padding:0; display:inline-flex; align-items:center; justify-content:center;"
+              title="Xem/Ẩn mật khẩu">👁</button>
+          </div>
+        </div>
+
+        <div id="loginErrorMsg" class="login-error-alert" style="display:none;"></div>
+
+        <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-block"
+          style="padding:10px; font-weight:bold; font-size:13px; margin-top:8px;">
+          🚀 ĐĂNG NHẬP
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js?v=20261202_crosslinks"></script>
+</body>
+
+</html>

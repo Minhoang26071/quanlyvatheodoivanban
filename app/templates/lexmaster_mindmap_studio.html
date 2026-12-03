@@ -1,0 +1,184 @@
+{% extends 'lexmaster_base.html' %}
+
+{% block title %}Mindmap Studio - Tạo sơ đồ tư duy văn bản luật{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                <svg class="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                Mindmap Studio: Tạo Sơ đồ Phân nhánh Pháp luật SVG
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Tự động tạo cây sơ đồ tư duy vector (SVG) cho bất kỳ Luật, Nghị định, Thông tư từ file Word (.docx), PDF hoặc văn bản dán nhanh.
+            </p>
+        </div>
+    </div>
+
+    <!-- INPUT CONTROLS -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Cột trái: Tải file Word/PDF -->
+            <div class="space-y-3">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Cách 1: Tải file từ máy tính (.docx, .pdf)</label>
+                <input type="file" id="studioFile" accept=".docx,.doc,.pdf" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-slate-200 rounded-lg p-2 bg-slate-50">
+                <p class="text-[11px] text-slate-400">Khuyên dùng file Word (.docx) để cấu trúc các Chương, Điều được nhận diện tối ưu nhất.</p>
+            </div>
+
+            <!-- Cột phải: Dán văn bản -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Cách 2: Hoặc Dán văn bản luật vào đây</label>
+                    <button type="button" onclick="loadStudioSample()" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold">+ Thử văn bản mẫu</button>
+                </div>
+                <textarea id="studioText" rows="4" placeholder="Dán văn bản có Chương I, Điều 1, Điều 2..." class="w-full text-xs font-mono p-2.5 border border-slate-300 rounded-lg focus:ring-1 focus:ring-indigo-500 bg-slate-50"></textarea>
+            </div>
+
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+            <button type="button" onclick="generateStudioMindmap()" id="btnGenerateStudio" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-2 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Sinh Sơ đồ Mindmap SVG ngay</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- RESULT VIEWER -->
+    <div id="mindmapResultBox" class="hidden space-y-4">
+        
+        <!-- Toolbar -->
+        <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+                <span id="studioMetaCode" class="text-xs font-bold text-slate-900 bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded"></span>
+                <span id="studioMetaStats" class="text-xs text-slate-500"></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="studioZoom(1.2)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-semibold text-slate-700">+ Phóng to</button>
+                <button onclick="studioZoom(0.8)" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-semibold text-slate-700">- Thu nhỏ</button>
+                <button onclick="studioResetZoom()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-semibold text-slate-700">Mặc định</button>
+                <button onclick="downloadStudioSvg()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold flex items-center gap-1 shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Tải file SVG
+                </button>
+            </div>
+        </div>
+
+        <!-- Viewport -->
+        <div class="bg-slate-100 rounded-2xl border border-slate-300 p-6 overflow-auto max-h-[80vh] shadow-inner flex justify-center">
+            <div id="studioSvgWrapper" class="transition-transform duration-200 origin-top-left"></div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    let rawSvgContent = "";
+    let studioScale = 1;
+
+    function studioZoom(factor) {
+        studioScale *= factor;
+        if (studioScale < 0.2) studioScale = 0.2;
+        if (studioScale > 3) studioScale = 3;
+        document.getElementById('studioSvgWrapper').style.transform = `scale(${studioScale})`;
+    }
+
+    function studioResetZoom() {
+        studioScale = 1;
+        document.getElementById('studioSvgWrapper').style.transform = `scale(1)`;
+    }
+
+    function generateStudioMindmap() {
+        const fileInput = document.getElementById('studioFile');
+        const text = document.getElementById('studioText').value.trim();
+        const btn = document.getElementById('btnGenerateStudio');
+
+        if (!fileInput.files.length && !text) {
+            alert('Vui lòng chọn 1 file hoặc dán văn bản.');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = `<span class="animate-spin inline-block mr-2">⏳</span> Đang dựng sơ đồ...`;
+
+        const formData = new FormData();
+        if (fileInput.files.length) {
+            formData.append('file', fileInput.files[0]);
+        }
+        formData.append('text', text);
+
+        fetch('/lexmaster/api/mindmap/generate-from-raw', {
+            method: 'POST',
+            body: formData
+        })
+        .then(lexmasterParseJson)
+        .then(res => {
+            rawSvgContent = res.svg;
+            document.getElementById('studioSvgWrapper').innerHTML = res.svg;
+            document.getElementById('studioMetaCode').innerText = res.metadata.code || res.metadata.doc_type || 'VĂN BẢN';
+            document.getElementById('studioMetaStats').innerText = `• Phân tích: ${res.articles_count} Điều, ${res.units_count} mục quy định`;
+            
+            document.getElementById('mindmapResultBox').classList.remove('hidden');
+            document.getElementById('mindmapResultBox').scrollIntoView({ behavior: 'smooth' });
+        })
+        .catch(err => alert('Không thể sinh sơ đồ: ' + (err.message || err)))
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = `<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Sinh Sơ đồ Mindmap SVG ngay`;
+        });
+    }
+
+    function downloadStudioSvg() {
+        if (!rawSvgContent) return;
+        const blob = new Blob([rawSvgContent], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Mindmap_PhapLuat_${Date.now()}.svg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function loadStudioSample() {
+        document.getElementById('studioText').value = `QUỐC HỘI
+Số: 45/2019/QH14
+Hà Nội, ngày 20 tháng 11 năm 2019
+
+BỘ LUẬT LAO ĐỘNG
+
+Chương I
+NHỮNG QUY ĐỊNH CHUNG
+
+Điều 1. Phạm vi điều chỉnh
+Bộ luật Lao động quy định tiêu chuẩn lao động; quyền, nghĩa vụ, trách nhiệm của người lao động, người sử dụng lao động.
+
+Điều 2. Đối tượng áp dụng
+1. Người lao động, người học nghề, tập nghề.
+2. Người sử dụng lao động.
+3. Cơ quan, tổ chức, cá nhân khác có liên quan.
+
+Điều 3. Giải thích từ ngữ
+1. Người lao động là người làm việc cho người sử dụng lao động theo thỏa thuận.
+2. Hợp đồng lao động là sự thỏa thuận giữa người lao động và người sử dụng lao động về việc làm có trả công.
+
+Chương II
+VIỆC LÀM, TUYỂN DỤNG VÀ QUẢN LÝ LAO ĐỘNG
+
+Điều 9. Việc làm và giải quyết việc làm
+1. Việc làm là hoạt động tạo ra thu nhập mà không bị pháp luật cấm.
+2. Nhà nước, người sử dụng lao động và xã hội có trách nhiệm tham gia giải quyết việc làm.
+
+Điều 10. Quyền làm việc của người lao động
+1. Được tự do lựa chọn việc làm, làm việc cho bất kỳ người sử dụng lao động nào.
+2. Được hưởng lương phù hợp với trình độ, kỹ năng nghề trên cơ sở thỏa thuận.`;
+        generateStudioMindmap();
+    }
+</script>
+{% endblock %}
