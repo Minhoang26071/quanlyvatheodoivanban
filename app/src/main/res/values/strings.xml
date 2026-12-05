@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QL Văn Bản</string>
+    <string name="app_full_title">Quản lý và theo dõi văn bản - Lê Minh Hoàng</string>
+    <string name="app_subtitle">Hệ thống quản lý văn bản, chỉ đạo, thẩm định &amp; tra cứu QPPL offline</string>
+    <string name="login_heading">Xác thực người dùng</string>
+    <string name="login_subtitle">Đăng nhập tài khoản để truy cập hệ thống quản lý văn bản</string>
+    <string name="login_username_label">Tên đăng nhập</string>
+    <string name="login_password_label">Mật khẩu</string>
+    <string name="login_button">Đăng nhập</string>
+    <string name="login_error_invalid">Tên đăng nhập hoặc mật khẩu không chính xác!</string>
+    <string name="logout_action">Đăng xuất</string>
+    <string name="tab_web_docs">Tra cứu VB</string>
+    <string name="tab_file_docs">Quản lý VB</string>
+    <string name="tab_appraisal">Thẩm định</string>
+    <string name="tab_tasks">Nhắc việc</string>
+    <string name="tab_qppl">VB QPPL</string>
+    <string name="empty_documents">Chưa có văn bản phù hợp bộ lọc</string>
+    <string name="empty_tasks">Chưa có nhiệm vụ chỉ đạo nào</string>
+    <string name="empty_appraisal">Chưa có hồ sơ thẩm định nào</string>
+    <string name="empty_qppl">Chưa có văn bản QPPL nào</string>
+</resources>
